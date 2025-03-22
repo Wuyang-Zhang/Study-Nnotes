@@ -1,0 +1,37 @@
+mkdocs serve   #开启服务器
+
+在vscode中上传
+
+git remote add origin https://github.com/galaxy-vagrant/mkdocs-site.git
+
+ git add .    #添加所有更改到暂存区
+
+git commit -m "提交信息：描述了本次提交的所有更改"   #提交更改，并附上提交信息
+
+git push origin main # 推送到远程仓库的main分支（假设远程仓库名为origin）
+
+mkdocs build   # site 内生成文件  
+
+mkdocs gh-deploy   # 部署
+
+mkdocs gh-deploy --force
+
+```bash
+(base) rooter@rooter-Legion-Y9000P-IRX9:~/mkdocs-site$ git status
+位于分支 main
+您的分支领先 'mkdocs-site/main' 共 2 个提交。
+  （使用 "git push" 来发布您的本地提交）未跟踪的文件:
+  （使用 "git add <文件>..." 以包含要提交的内容）
+	".history/docs/\345\274\200\345\217\221\345\267\245\345\205\267/"
+	"docs/\345\274\200\345\217\221\345\267\245\345\205\267/mkdocs.md"提交为空，但是存在尚未跟踪的文件（使用 "git add" 建立跟踪）
+```
+
+git remote -v
+
+```
+(base) rooter@rooter-Legion-Y9000P-IRX9:~/mkdocs-site$ git remote -v
+mkdocs-site	https://github.com/galaxy-vagrant/mkdocs-site.git (fetch)
+mkdocs-site	https://github.com/galaxy-vagrant/mkdocs-site.git (push)
+origin	https://github.com/galaxy-vagrant/mkdocs-site.git (fetch)
+origin	https://github.com/galaxy-vagrant/mkdocs-site.git (push)
+```
