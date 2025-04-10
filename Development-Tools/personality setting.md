@@ -26,6 +26,16 @@
 
 ## 系统设置
 
+- [win10软件窗口遮挡任务栏，如何解决](https://www.zhihu.com/question/527562442)；
+
+  - 已解决
+
+    是GeForce Experience软件中的[NVIDIA LocalSystem Container](https://zhida.zhihu.com/search?content_id=486845945&content_type=Answer&match_order=1&q=NVIDIA+LocalSystem+Container&zhida_source=entity)的原因。
+    是 GeForce Experience 软件中的 [NVIDIA LocalSystem Container](https://zhida.zhihu.com/search?content_id=486845945&content_type=Answer&match_order=1&q=NVIDIA+LocalSystem+Container&zhida_source=entity) 的原因。
+
+    - win+r输入msconfig win+r 输入 msconfig；
+    - 找到服务，并勾选隐藏所有Microsoft服务，然后找到NVIDIA LocalSystem Container服务并关闭就行了；
+
 - win11 专业版激活 -->[link](https://zhuanlan.zhihu.com/p/637930518)：
 
   - 密匙：J8WVF-9X3GM-4WVYC-VDHQG-42CXT
