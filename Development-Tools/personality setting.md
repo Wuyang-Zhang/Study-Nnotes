@@ -1,8 +1,20 @@
 [TOC]
 
+## 读文献
 
+### zotero
+
+- [link](https://www.zotero.org/download/);
+- [plugin](https://blog.csdn.net/weixin_53631107/article/details/138168571);
+- [Zotero笔记功能全面解析：文本编辑、链接管理与插件扩展,-CSDN博客](https://blog.csdn.net/qq_44798850/article/details/134816449);
+- [Zotero+百度网盘实现跨设备Zotero同步_zotero和百度云同步-CSDN博客](https://blog.csdn.net/JingpengSun/article/details/137206982)；
 
 ## 个人setting
+
+- 文件夹同步软件：[Download the Latest Version - FreeFileSync](https://freefilesync.org/download.php)；
+  - [使用说明](https://www.cnblogs.com/mat-wu/p/10790767.html)；
+
+- 搜索工具 [everything](https://www.voidtools.com/zh-cn/downloads/)；
 
 - [Typora页面美化（字体修改、文字标红） - 知乎](https://zhuanlan.zhihu.com/p/193101244)；
 - [Microsoft PowerToys Installer](https://apps.microsoft.com/detail/xp89dcgq3k6vld?hl=en-us&gl=US)；（任务栏始终在最上层）；
