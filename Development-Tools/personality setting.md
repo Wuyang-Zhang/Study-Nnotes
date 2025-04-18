@@ -4,6 +4,8 @@
 
 ### zotero
 
+- [***\*Better Notes for Zotero\****](https://zotero-chinese.com/plugins/#search=better+notes) 笔记注释功能；
+
 - [link](https://www.zotero.org/download/);
 - [plugin](https://blog.csdn.net/weixin_53631107/article/details/138168571);
 - [Zotero笔记功能全面解析：文本编辑、链接管理与插件扩展,-CSDN博客](https://blog.csdn.net/qq_44798850/article/details/134816449);
