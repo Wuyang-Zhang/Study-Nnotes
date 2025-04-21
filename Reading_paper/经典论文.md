@@ -1,2 +1,0 @@
-- [roboflow/rf-detr: RF-DETR is a real-time object detection model architecture developed by Roboflow, SOTA on COCO & designed for fine-tuning.](https://github.com/roboflow/rf-detr/tree/main);
-- [学完transformer应该学些什么? - 知乎](https://www.zhihu.com/question/621859783)
