@@ -57,35 +57,30 @@ git push origin --delete <old-branch-name>
 # git push origin --delete x86win
 ```
 
-### 删除远程`main`分支
+### 删除远程 `main`分支
 
--  切换到`main`分支
+- 切换到 `main`分支
 
   git checkout main
 
-- 删除远程`main`分支
+- 删除远程 `main`分支
 
   git push origin --delete main
 
   如果上述步骤仍然失败，可能是因为远程仓库的设置不允许删除默认分支。这种情况下，你可能需要通过GitHub的Web界面来更改默认分支：
 
 1. 登录到你的GitHub账户。
-
 2. 进入对应的仓库。
-
 3. 点击“Settings”（设置）选项。
-
 4. 在左侧菜单中找到“Branches”（分支）选项。
-
-5. 在“Default branch”（默认分支）下拉菜单中选择另一个分支（如`jetson`分支）作为新的默认分支。
-
-6. 保存更改后，再次尝试删除`main`分支。
+5. 在“Default branch”（默认分支）下拉菜单中选择另一个分支（如 `jetson`分支）作为新的默认分支。
+6. 保存更改后，再次尝试删除 `main`分支。
 
    git push origin --delete main
 
-- 删除本地`main`分支（可选）
+- 删除本地 `main`分支（可选）
 
-  如果你已经成功删除了远程`main`分支，并且不再需要本地的`main`分支，可以使用以下命令删除本地分支：	
+  如果你已经成功删除了远程 `main`分支，并且不再需要本地的 `main`分支，可以使用以下命令删除本地分支：
 
 ```
 git branch -d main
@@ -131,3 +126,39 @@ git push -u origin <new-branch-name>
 git branch -r
 ```
 
+### 创建一个新分支并将项目文件添加到该分支
+
+首先要先下载其中的一个分支在远程仓库中，才能在这里面切换分支
+
+步骤 1：创建并切换到新分支
+
+在本地仓库中创建并切换到一个新的分支：
+
+```bash
+git checkout -b new-branch-name
+```
+
+步骤 2：添加项目文件到工作目录
+
+将项目文件添加到工作目录中：
+
+```bash
+# 如果项目文件还没有添加到工作目录
+git add .
+```
+
+步骤 3：提交更改
+
+将更改提交到新分支：
+
+```bash
+git commit -m "Add project files to new branch"
+```
+
+步骤 4：将新分支推送到远程仓库
+
+将新分支推送到远程仓库：
+
+```bash
+git push origin new-branch-name
+```
