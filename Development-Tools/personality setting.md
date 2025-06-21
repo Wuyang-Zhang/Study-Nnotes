@@ -15,9 +15,7 @@
 
 - 文件夹同步软件：[Download the Latest Version - FreeFileSync](https://freefilesync.org/download.php)；
   - [使用说明](https://www.cnblogs.com/mat-wu/p/10790767.html)；
-
 - 搜索工具 [everything](https://www.voidtools.com/zh-cn/downloads/)；
-
 - [Typora页面美化（字体修改、文字标红） - 知乎](https://zhuanlan.zhihu.com/p/193101244)；
 - [Microsoft PowerToys Installer](https://apps.microsoft.com/detail/xp89dcgq3k6vld?hl=en-us&gl=US)；（任务栏始终在最上层）；
   - 安装后启用「Always on Top」功能 → 按 Win+Ctrl+T 将任务栏所在区域设为置顶。
@@ -25,6 +23,7 @@
 - 微软官方自动换壁纸软件[Bing Wallpaper](https://cn.bing.com/apps/wallpaper?pc=w011&brand=bing)；
 - [iTop Easy Desktop User Manua](https://www.itopvpn.com/user-manual/ied/#Download-&-Installation)：iTop Easy Desktop 将神奇地让桌面更整洁、更易于使用；
 - VScode color theme : solarized dark;
+- vscode背景透明：[vscode怎么调成透明的 • Worktile社区](https://worktile.com/kb/ask/565784.html)；
 
 ## 系统设置
 
