@@ -24,6 +24,9 @@
 - [iTop Easy Desktop User Manua](https://www.itopvpn.com/user-manual/ied/#Download-&-Installation)：iTop Easy Desktop 将神奇地让桌面更整洁、更易于使用；
 - VScode color theme : solarized dark;
 - vscode背景透明：[vscode怎么调成透明的 • Worktile社区](https://worktile.com/kb/ask/565784.html)；
+- [摸鱼/效率神器：window2clear 任意窗口透明化工具-CSDN博客](https://blog.csdn.net/kuer_/article/details/136479103#:~:text=window2clear 是一款窗口辅助工具，可以更改任意窗口透明化程度。 软件运行之后，可以使用快捷键快速调整窗口的 透明度。 alt%2B方向键上：快速切换为透明%2F非透明 alt%2B方向键左：透明度变高 这个工具不需要安装，下载后直接运行即可。,几乎兼容所有 windows 系统，亲测windows xp、windows 7、windows 8、windows 10、windows 11都可以完美运行。)；
+  - [项目首页 - 摸鱼效率神器window2clear任意窗口透明化工具分享:**window2clear** 是一款高度实用的窗口辅助软件，专为提升工作效率与隐蔽休闲设计。它允许用户轻松调整任意窗口的透明度，从而使多任务处理变得既简便又高效。无论是编写代码时参照资料，还是工作间隙“适度摸鱼”，window2clear都是不可多得的好帮手 - GitCode](https://gitcode.com/Resource-Bundle-Collection/05f3c)；
+- 壁纸网站：[3k燕云十六声壁纸｜游戏背景图片 - 落日孤影「哲风壁纸」](https://haowallpaper.com/homeViewLook/16722164472401280)；
 
 ## 系统设置
 
