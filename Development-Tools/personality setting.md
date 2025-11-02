@@ -1,11 +1,8 @@
-[TOC]
-
 ## 读文献
 
 ### zotero
 
 - [***\*Better Notes for Zotero\****](https://zotero-chinese.com/plugins/#search=better+notes) 笔记注释功能；
-
 - [link](https://www.zotero.org/download/);
 - [plugin](https://blog.csdn.net/weixin_53631107/article/details/138168571);
 - [Zotero笔记功能全面解析：文本编辑、链接管理与插件扩展,-CSDN博客](https://blog.csdn.net/qq_44798850/article/details/134816449);
@@ -37,24 +34,20 @@
     是GeForce Experience软件中的[NVIDIA LocalSystem Container](https://zhida.zhihu.com/search?content_id=486845945&content_type=Answer&match_order=1&q=NVIDIA+LocalSystem+Container&zhida_source=entity)的原因。
     是 GeForce Experience 软件中的 [NVIDIA LocalSystem Container](https://zhida.zhihu.com/search?content_id=486845945&content_type=Answer&match_order=1&q=NVIDIA+LocalSystem+Container&zhida_source=entity) 的原因。
 
-    - win+r输入msconfig win+r 输入 msconfig；
-    - 找到服务，并勾选隐藏所有Microsoft服务，然后找到NVIDIA LocalSystem Container服务并关闭就行了；
-
+    - `win+r`输入 `msconfig` win+r 输入 `msconfig`；
+    - 找到服务，并勾选隐藏所有Microsoft服务，然后找到 `NVIDIA LocalSystem Container`服务并关闭就行了；
 - win11 专业版激活 -->[link](https://zhuanlan.zhihu.com/p/637930518)：
 
-  - 密匙：J8WVF-9X3GM-4WVYC-VDHQG-42CXT
+  - 密匙：`J8WVF-9X3GM-4WVYC-VDHQG-42CXT`
     （1）到系统输入密匙
 
     （2）win+R, 输入powershell， 回车, 再在弹出的窗口内输：
-    irm massgrave.dev/get.ps1 | iex
+    `irm massgrave.dev/get.ps1 | iex`
     （3）弹出窗口选[1]
     （4）回到系统查看会显示”激活成功“
-
   - 先脱机在输入密钥，更新完成后联网，在按照步骤1-4操作。先脱机再操作步骤1-4，另外新手注意要以管理员身份打开powershell；
-
   - 情况是我的原来的是win11家庭和学生版本的2021，这个是工作电脑本身没有激活，所以按照这个流程来的，没有断网可以成功；
 
 ## 软件
 
 - potplayer:[Download PotPlayer - Free multimedia player](https://potplayer.info/download/)；
-

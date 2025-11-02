@@ -35,7 +35,7 @@ HTTP request sent, awaiting response... 200 OK
 Length: 481847 (471K) [application/octet-stream]
 Saving to: ‘config.yaml’
 
-config.yaml         100%[===================>] 470.55K  1.42MB/s    in 0.3s    
+config.yaml         100%[===================>] 470.55K  1.42MB/s    in 0.3s  
 
 2024-10-09 16:21:28 (1.42 MB/s) - ‘config.yaml’ saved [481847/481847]
 
@@ -71,10 +71,20 @@ sudo chmod +x clash
 16:22:27 INF inbound create success inbound=socks addr=127.0.0.1:7891 network=tcp
 16:22:27 INF inbound create success inbound=socks addr=127.0.0.1:7891 network=udp
 
-
 ```
 
-4. 访问 [Clash Dashboard](https://clash.razord.top/) 可以进行切换节点、测延迟等操作。
+---
+
+[error : [记录 | 命令行模式clash报错Can‘t find MMDB, start download](https://blog.51cto.com/u_15531854/8921380) ;]
+
+下载：
+[https://link.zhihu.com/?target=https%3A//gitee.com/mirrors/Pingtunnel/blob/master/GeoLite2-Country.mmdb](https://link.zhihu.com/?target=https%3A//gitee.com/mirrors/Pingtunnel/blob/master/GeoLite2-Country.mmdb)
+
+重命名为 `Country.mmdb` 下载完放到 `./clash` 启动的同级目录就行
+
+不行的话就放到 `~/.config/clash` 下;
+
+5. 访问 [Clash Dashboard](https://clash.razord.top/) 可以进行切换节点、测延迟等操作。
 
 Host: `127.0.0.1`，端口: `9090`
 
@@ -114,7 +124,7 @@ sudo apt install net-tools
 
 ```
 (base) rooter@rooter-Legion-Y9000P-IRX9:~/vagrant/clash$ sudo netstat -tulnp | grep 9090
-tcp        0      0 127.0.0.1:9090          0.0.0.0:*               LISTEN      11746/./clash       
+tcp        0      0 127.0.0.1:9090          0.0.0.0:*               LISTEN      11746/./clash     
 (base) rooter@rooter-Legion-Y9000P-IRX9:~/vagrant/clash$ sudo kill -9 11746
 (base) rooter@rooter-Legion-Y9000P-IRX9:~/vagrant/clash$ sudo netstat -tulnp | grep 9090
 (base) rooter@rooter-Legion-Y9000P-IRX9:~/vagrant/clash$ 
