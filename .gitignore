@@ -1,1 +1,7 @@
-Start-ROS\\BOOK\\ROS机器人开发实践_胡春旭.pdf
+Start-ROS/BOOK/ROS机器人开发实践_胡春旭.pdf
+.history/
+# PowerPoint files
+*.ppt
+*.pptx
+*.pps
+*.ppsx
