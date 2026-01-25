@@ -57,6 +57,16 @@ ModuleNotFoundError: No module named 'numpy'
   - `gazebo_ros` 脚本
   - Nav2 / 仿真
 
+常见训练模块
+
+- 视觉感知模型（目标检测 / 分割 / 关键点）
+- 深度学习定位 / 语义理解
+- 强化学习策略（有时）
+- 轨迹预测 / 行为模型（离线）
+
+👉 **它们本质上是“普通 Python / C++ 程序”**
+ 👉 不依赖 ROS 运行时
+
 ---
 
 ## 4. 那 conda 在 ROS 项目里“完全不能用吗”？
@@ -77,7 +87,20 @@ ModuleNotFoundError: No module named 'numpy'
 
 ### 5.1 环境分离结构
 
+训练在 ROS 外，推理 / 部署在 ROS 内
+
 ```text
+[ 离线训练（conda） ]
+        ↓  导出模型
+     .pt / .onnx / .engine
+        ↓
+[ ROS 2 节点（系统环境） ]
+        ↓
+  感知 / 决策 / 控制
+
+
+
+
 project/
 ├── training/        # conda 环境（训练、实验）
 │   └── train.py
@@ -88,10 +111,56 @@ project/
 └── ros_ws/           # ROS 2 workspace（系统环境）
     └── src/
         └── perception_node/
+        
+        
+ robot_project/
+├── perception/
+│   ├── training/        # 训练代码（conda）
+│   ├── datasets/
+│   └── export_model.py
+│
+├── ros_ws/
+│   ├── src/
+│   │   ├── perception_node/   # ROS2 节点（推理）
+│   │   ├── navigation/
+│   │   └── bringup/
+│   └── install/
+│
+├── models/
+│   ├── detector.onnx
+│   └── segment.engine
+│
+└── README.md
+       
+        
 ```
 
 - `training/`：永远不 source ROS
 - `ros_ws/`：永远不 activate conda
+
+***
+
+为什么要把“训练”和“ROS 运行”拆开？
+
+原因 1：环境完全不同
+
+- 训练需要：CUDA、PyTorch、各种版本组合
+- ROS 需要：系统稳定、ABI 一致、gazebo / nav2 不炸
+
+混在一起：
+
+- 环境冲突
+- debug 成本爆炸
+- 升级一个包可能把整个系统弄坏
+
+------
+
+原因 2：生命周期不同
+
+- 训练：阶段性（改模型、调参）
+- ROS 运行：长期、稳定、可复现
+
+👉 工程上一定要拆。
 
 ---
 
@@ -113,6 +182,8 @@ python train.py
 ---
 
 ## 6. 必须知道的一个设置：关闭 conda 自动激活
+
+`conda deactivate`
 
 默认 conda 会让终端一打开就是 `(base)`，极易污染 ROS。
 
