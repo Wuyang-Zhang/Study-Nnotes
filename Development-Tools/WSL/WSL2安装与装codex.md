@@ -208,7 +208,7 @@ WSL 里 `python3 -m http.server 9001` 能正常监听、并且浏览器能访问
 
 ## 在 WSL 里安装 Codex CLI
 
-### 1.1 先确认 Node/npm（Codex CLI 支持用 npm 安装）
+### 1.1 先确认 Node/npm（Codex CLI 支持用 npm 安装）(先不用这也个，先看“**✅ 最稳解决方案（推荐）：用 nvm 管 Node + 全局包装到用户目录**”，如果已经使用了，可以报错修改看这个)
 
 在 WSL 终端执行：
 
@@ -235,7 +235,7 @@ npm i -g @openai/codex
 
 ------
 
-## 报错
+#### 报错
 
 ```
 zhangwuyang@DESKTOP-QINAI5C:~$ npm i -g @openai/codex
@@ -440,7 +440,7 @@ npm 现在想写入：
 
 ------
 
-✅ 最稳解决方案（推荐）：用 nvm 管 Node + 全局包装到用户目录
+### **✅ 最稳解决方案（推荐）：用 nvm 管 Node + 全局包装到用户目录**
 
 这是 WSL/Ubuntu 上**最标准的做法**，不会再碰权限坑，也不会污染系统 Node。
 
@@ -508,7 +508,119 @@ which codex
 codex --version
 ```
 
-开发工具安装
+#### 报错
+
+在装 **Codex CLI**（多半是 `@openai/codex`）时，终端刷了这句：
+
+```
+Failed to cancel previous login server: Connection refused (os error 111)1)) 
+```
+
+**它不是“安装失败”的核心错误**，更像是 **登录流程的残留提示**：
+
+- Codex 在做登录（通常会在本机起一个临时的本地回调/登录 server，比如 `127.0.0.1:xxxx`）。
+- 你上一次登录流程可能没正常结束（比如你关了终端、端口被占用、WSL/Windows 网络模式切换、代理/防火墙拦截）。
+- 这次它想“取消/关闭”那个旧的登录 server，但那个 server **已经不在了**，所以去连它就会得到 **Connection refused / os error 111**。
+
+✅ **结论**：通常是“清理旧登录会话失败”的提示，**一般不影响继续安装**，但可能会影响你后续 `codex login` 这一步能不能顺利打开浏览器回调。
+
+**解决办法：，直接用 device code（通常最稳）**
+
+注意需要在 [ChatGPT 安全设置](https://chatgpt.com/#settings/Security)中**为 Codex 启用设备代码授权**，然后重新运行
+
+```bash
+codex login --device-auth
+```
+
+ 登录后输入 设备码*（比如RHL8-403LU）即可
+
+具体原因：
+
+最稳的处理（Windows + WSL2 都适用）
+
+1）先确认你到底在哪个环境装的
+
+- **Windows PowerShell** 里装：就用 Windows 的 node/npm
+- **WSL Ubuntu** 里装：就用 WSL 的 node/npm
+
+⚠️ 不要混着来（比如在 Windows 装了 node，却在 WSL 里跑 `codex`），这会把登录回调搞得很乱。
+
+------
+
+2）把 Codex 的旧登录残留清掉（安全做法）
+
+在你当前安装的那个环境里执行：
+
+如果你在 **WSL Ubuntu**：
+
+```bash
+rm -rf ~/.config/openai ~/.config/codex 2>/dev/null || true
+rm -rf ~/.cache/openai ~/.cache/codex 2>/dev/null || true
+```
+
+如果你在 **Windows PowerShell**：
+
+（这两个目录常见其一存在）
+
+```powershell
+Remove-Item -Recurse -Force $env:APPDATA\openai -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force $env:APPDATA\codex -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force $env:LOCALAPPDATA\openai -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force $env:LOCALAPPDATA\codex -ErrorAction SilentlyContinue
+```
+
+------
+
+3）把可能占用的“本地登录端口/旧进程”清掉
+
+WSL：
+
+```bash
+ps aux | egrep -i "codex|openai" | grep -v grep
+# 如果看到残留进程，再 kill：
+# kill -9 <PID>
+```
+
+Windows：
+
+```powershell
+Get-Process | Where-Object { $_.ProcessName -match "codex|node" }
+# 如果你确定是残留的 codex/node，再 Stop-Process -Id <PID> -Force
+```
+
+------
+
+4）重新安装/重装
+
+WSL：
+
+```bash
+node -v
+npm -v
+npm i -g @openai/codex
+```
+
+Windows PowerShell（管理员不一定必须）：
+
+```powershell
+node -v
+npm -v
+npm i -g @openai/codex
+```
+
+------
+
+结合你前面提到过 **WSL NAT / mirrored / autoProxy**、以及“localhost 代理未镜像”等提示，你这类报错常见原因是：
+
+- WSL 网络模式切换（NAT ↔ mirrored）后，本地回调行为变了
+- Windows 代理/防火墙拦了 `127.0.0.1` 某些端口
+- 你在 Windows 和 WSL 两边各装了一套 codex，登录状态互相打架
+
+------
+
+
+
+### 开发工具安装
 
  **Windows Cursor + WSL 环境 + VS Code Remote-WSL（或 Cursor 能远程就用远程）**
 
