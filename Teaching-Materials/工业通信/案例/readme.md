@@ -544,7 +544,9 @@ EtherCAT 状态机的一个铁律
 
 > **“从站能力声明 + 可选运行模式列表”**
 
-1️⃣ `SM-Synchron`（AssignActivate = `0x000`）
+如果 AssignActivate ≠ 0，Event 基本是 **DC 驱动**；如果 AssignActivate = 0；Event 多半只是“可选模式”；
+
+### 1️⃣ `SM-Synchron`（AssignActivate = `0x000`）
 
 ```xml
 <Name>Synchron</Name>
@@ -556,7 +558,7 @@ EtherCAT 状态机的一个铁律
 
 和在 **0x1C32 = 0x0100（SM-event）**
 
-2️⃣ `DC-Synchron`（AssignActivate = `0x300`）
+### 2️⃣ `DC-Synchron`（AssignActivate = `0x300`）
 
 ```xml
 <Name>DC</Name>
