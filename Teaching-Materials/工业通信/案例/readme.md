@@ -112,7 +112,25 @@
 </EtherCATInfo>
 ```
 
+## Dictionary
 
+公司内部的“物料/参数数据库”
+ 记录：
+
+- 有哪些东西
+- 每个东西是什么
+- 能不能改
+
+##  PDO
+
+实时发货的“箱子”
+
+- 只装被选中的变量
+- 顺序、大小为实时通信优化
+
+##  SDO
+
+通过数据库慢慢查、慢慢改
 
 # Info
 
@@ -333,6 +351,8 @@
 <IdentificationReg134>true</IdentificationReg134>
 ```
 
+
+
 # Profile
 
 ```
@@ -341,7 +361,94 @@
 
 ## Dictionary
 
+对象字典（“我有哪些变量”）这是 CoE / 对象字典层面的描述.
+
+Dictionary（对象字典）主要是给：从站固件 + CoE/SDO 协议用的，不是给 PDO 实时通信直接用的。
+
+用于理解,不用于直接解析 `slave.input/output`.
+
+第一优先级：**从站固件（Slave Firmware）**
+
+对象字典最本质的角色是：从站内部的“变量注册表 / 参数表”.
+
+从站固件里会有一张表，逻辑上等价于：
+
+```
+Object 0x6000:
+  SubIndex 1 → StatusMode (UINT16, RO)
+  SubIndex 2 → StatusWord (UINT16, RO)
+  SubIndex 3 → ActualPosX (INT32, RO)
+
+```
+
+固件通过对象字典来决定：
+
+- 这个变量叫什么
+- 类型是什么
+- 能不能读/写
+- SDO 访问是否合法
+- 是否允许被 PDO 映射
+
+这是从站“自我认知”的核心数据结构
+
+第二优先级：**SDO / CoE 协议**
+
+当主站做这些事情时：
+
+```
+读 0x6000:03
+写 0x7000:01
+读 0x1C32:01
+
+```
+
+实际发生的是：CoE / SDO 协议在“按对象字典查表”
+
+- Index 存不存在？
+- SubIndex 合不合法？
+- 权限是 RO / RW？
+- 数据类型是什么？
+
+ **如果没有对象字典，SDO 根本无从谈起。**
+
+**第三类：工程工具 / 主站配置工具**
+
+比如：
+
+- TwinCAT
+- EtherCAT Master Tool
+- 各类配置 GUI
+
+它们会用 Dictionary 来：
+
+- 列出“设备有哪些参数”
+- 让工程师手动读写 SDO
+- 做调试、标定、诊断
+
+ 但注意：**这是“人类友好”的用途，不是实时通信必需。**
+
+**第四类（容易误会的）：不是给 PDO 直接看的**
+
+对象字典 **不会直接决定**：
+
+- `slave.input` 的字节顺序
+- PDO 里的 bit/byte 布局
+- `struct.unpack` 的格式
+
+原因是：**PDO 是“从对象字典里挑变量，再重新打包”的结果**
+
+也就是说：
+
+- Dictionary：**变量仓库**
+- PDO：**实时传输包**
+
 ### DataTypes
+
+只是类型模板，不直接等于 PDO 布局.
+
+——**类型模板**“  .如果有人用这个类型，这些 bit 应该怎么排？”“这些变量长什么样”）
+
+类似于： C 语言里的 `typedef struct { ... }`它本身不等于正在用的 PDO
 
 #### DT1600  & DT1A00
 
@@ -601,13 +708,106 @@ TxPDO（1A00）里要打包回传哪 4 个变量，以及每个变量占多少 b
 
 读 `0x1A00` → 得到映射表 → 自动按顺序解析 `slave.input.
 
+#### DT1C00ARR & DT1C00
+
+##### DT1C00ARR
+
+```xml
+<DataType>
+<Name>DT1C00ARR</Name>
+<BaseType>USINT</BaseType>
+<BitSize>32</BitSize>
+<ArrayInfo>
+<LBound>1</LBound>
+<Elements>4</Elements>
+</ArrayInfo>
+</DataType>
+```
 
 
 
+#####  DT1C00
+
+```xml
+<DataType>
+<Name>DT1C00</Name>
+<BitSize>48</BitSize>
+<SubItem>
+<SubIdx>0</SubIdx>
+<Name>SubIndex 000</Name>
+<Type>USINT</Type>
+<BitSize>8</BitSize>
+<BitOffs>0</BitOffs>
+<Flags>
+<Access>ro</Access>
+</Flags>
+</SubItem>
+<SubItem>
+<Name>Elements</Name>
+<Type>DT1C00ARR</Type>
+<BitSize>32</BitSize>
+<BitOffs>16</BitOffs>
+<Flags>
+<Access>ro</Access>
+</Flags>
+</SubItem>
+</DataType>
+```
 
 
 
-### Objects
+#### DT1C12ARR & DT1C12
+
+##### DT1C12ARR
+
+```xml
+<DataType>
+<Name>DT1C12ARR</Name>
+<BaseType>UINT</BaseType>
+<BitSize>16</BitSize>
+<ArrayInfo>
+<LBound>1</LBound>
+<Elements>1</Elements>
+</ArrayInfo>
+</DataType>
+
+```
+
+##### DT1C12
+
+```xml
+<DataType>
+<Name>DT1C12</Name>
+<BitSize>32</BitSize>
+<SubItem>
+<SubIdx>0</SubIdx>
+<Name>SubIndex 000</Name>
+<Type>USINT</Type>
+<BitSize>8</BitSize>
+<BitOffs>0</BitOffs>
+<Flags>
+<Access>ro</Access>
+</Flags>
+</SubItem>
+<SubItem>
+<Name>Elements</Name>
+<Type>DT1C12ARR</Type>
+<BitSize>16</BitSize>
+<BitOffs>16</BitOffs>
+<Flags>
+<Access>ro</Access>
+</Flags>
+</SubItem>
+</DataType>
+```
+
+
+
+### Objects  对象字典层
+
+——**信号定义**:“这个设备里，有哪些变量？类型是什么？能不能读写？”
+
+ 类似于： C 语言里的 **变量定义 / struct 成员定义**.
 
 #### 0x1000 & 0x1001
 
@@ -1364,9 +1564,9 @@ Timestamp(10F8) 64 bit
 - DC 调试
 - 高级控制
 
+#### 0x1600 & 0x1A00 打包清单 （装箱单）
 
-
-#### 0x1600  打包清单 
+##### 0x1600  
 
 ```xml
 <Object>
@@ -1425,15 +1625,13 @@ Timestamp(10F8) 64 bit
 
  **这不是数据本身，而是“RxPDO 的打包规则”**
 
-------
-
 **`<BitSize>144</BitSize>` 是什么含义？**
 
 ```xml
 <BitSize>144</BitSize>
 ```
 
-> **这是整个 RxPDO 的总 bit 长度**
+**这是整个 RxPDO 的总 bit 长度**
 
 ```
 144 bit = 18 byte
@@ -1446,9 +1644,7 @@ FSM 会用这个值去校验：
 
  **如果 SM2.Length ≠ 18，PRE-OP → SAFE-OP 直接失败**
 
-------
-
-**SubIndex 000：映射项个数（最关键但最容易忽略）**
+SubIndex 000：映射项个数（最关键但最容易忽略）
 
 ```xml
 <SubItem>
@@ -1457,10 +1653,7 @@ FSM 会用这个值去校验：
 </SubItem>
 ```
 
-含义
-
-> **0x1600:00 = 4**
-> → 下面有 **4 个映射项**
+含义**0x1600:00 = 4**,下面有 **4 个映射项**
 
 FSM 会严格检查：
 
@@ -1468,8 +1661,6 @@ FSM 会严格检查：
 - 是否与后面 `001~004` 的数量一致
 
  **写错一个，FSM 直接拒绝**
-
-------
 
 **SubIndex 001~004：真正的 PDO 映射项（重点）**
 
@@ -1479,15 +1670,13 @@ FSM 会严格检查：
 [Index(16bit)] [SubIndex(8bit)] [BitLength(8bit)]
 ```
 
-------
-
 **🔹 SubIndex 001**
 
 ```xml
 <DefaultData>10010070</DefaultData>
 ```
 
-拆解：
+拆解：(注意是小端拆解)
 
 ```
 0x10010070
@@ -1497,8 +1686,6 @@ FSM 会严格检查：
 ```
 
  **0x7000:01，占 16 bit**
-
-------
 
 🔹 SubIndex 002
 
@@ -1512,8 +1699,6 @@ FSM 会严格检查：
 
  **0x7000:02，占 16 bit**
 
-------
-
 🔹 SubIndex 003
 
 ```xml
@@ -1526,8 +1711,6 @@ FSM 会严格检查：
 
  **0x7000:03，占 32 bit**
 
-------
-
 🔹 SubIndex 004
 
 ```xml
@@ -1538,11 +1721,7 @@ FSM 会严格检查：
   BitLength : 0x20 (= 32 bit)
 ```
 
- **0x7000:04，占 32 bit**
-
-------
-
-把 4 个映射项合起来算一遍（FSM 就是这么算的）
+ **0x7000:04，占 32 bit**   把 4 个映射项合起来算一遍（FSM 就是这么算的）
 
 | 子索引    | 对象        | bit  |
 | --------- | ----------- | ---- |
@@ -1551,12 +1730,7 @@ FSM 会严格检查：
 | 0x7000:03 | TargetPos X | 32   |
 | 0x7000:04 | TargetPos Z | 32   |
 
-| **合计**  |             | **96 bit** 
-**这里只算出 96 bit，但 BitSize 写的是 144 bit。** |
-
-------
-
-这里“还缺 48 bit”这一步**非常重要**，也是 FSM 最常卡的地方。
+**合计**   **96 bit** 这里只算出 96 bit，但 BitSize 写的是 144 bit。这里“还缺 48 bit”这一步**非常重要**，也是 FSM 最常卡的地方。
 
 现象
 
@@ -1591,8 +1765,6 @@ FSM 会严格检查：
 - **FSM 判定：DPRAM 结构不一致**
 - **PRE-OP → SAFE-OP 失败**
 
-------
-
  情况 3：厂商预留字段（padding）
 
 有些 ESC/ESI 会：
@@ -1616,18 +1788,14 @@ FSM 在 PRE-OP → SAFE-OP 会做：
 96 != 144
 ```
 
-FSM 判定：DPRAM 区域不一致
-→ 卡在 PRE-OP
+FSM 判定：DPRAM 区域不一致→ 卡在 PRE-OP，这段 ESI 极大概率存在：BitSize 与映射项不一致的问题。
 
-> **这段 ESI 极大概率存在：BitSize 与映射项不一致的问题。**
-
-这是 **PRE-OP → SAFE-OP 最典型的卡点之一**。
-
-> **FSM 不看“名字对不对”FSM 只算：bit 数对不对。**
-
-#### 0x1A00 & 0x1C00
+这是 **PRE-OP → SAFE-OP 最典型的卡点之一**。**FSM 不看“名字对不对”FSM 只算：bit 数对不对。**
 
 ##### 0x1A00
+
+在从站的对象字典里，存在一个对象，编号是 0x1A00，它表示一个“TxPDO 映射对象”。这是 **CoE / 对象字典层面** 的概念。这个对象通常：有 SubIndex 0：映射条目数;有 SubIndex 1..n：每个条目是一个 32-bit 映射描述
+ （Index + SubIndex + BitLen）.它描述的是：这个 PDO 映射表在对象字典里是怎么存的.这是 **“装箱单本身在数据库里的存储结构”**.
 
 ```xml
 <Object>
@@ -1672,7 +1840,9 @@ FSM 判定：DPRAM 区域不一致
 
 
 
-##### 0x1C00
+
+
+#### 0x1C00
 
 ```xml
 <Object>
@@ -1715,11 +1885,49 @@ FSM 判定：DPRAM 区域不一致
 </Object>
 ```
 
+0x1C00 和 0x1A00/TxPDO关系是：**上层索引关系，而不是字节布局的直接描述**;`0x1C00` 本身**不会**直接决定 `slave.input` 的 12 字节怎么排列,它只是“这个从站的 SM 结构与用途描述”.
 
+- `0x1C00`：告诉你 **有哪些 SM**，以及它们的类型/用途
+- `0x1C12 / 0x1C13`：告诉你 **每个 SM 实际挂了哪些 PDO（Assign）**
+- `0x1600 / 0x1A00` 等：才是 **具体 PDO 的映射内容（哪些 Entry，BitLen）**
 
+`0x1C00` 在 EtherCAT（尤其是 CoE 对象字典）里通常是：Sync Manager Type（同步管理器类型）
 
+```xml
+<Index>#x1C00</Index>
+<Name>Sync manager type</Name>
 
-#### 0x1C12 & 0x1C13
+```
+
+它的作用是告诉主站：
+
+- 这个从站有哪几个 SyncManager（SM）
+- 每个 SM “大概”负责什么方向/用途
+
+典型上：
+
+- SM0：Mailbox out（主站→从站 邮箱）
+- SM1：Mailbox in（从站→主站 邮箱）
+- SM2：Process data out（主站→从站 PDO 输出）
+- SM3：Process data in（从站→主站 PDO 输入）
+
+DefaultData 在表达什么?
+
+| SubIndex | 默认值 | 含义（通常）      |
+| -------- | ------ | ----------------- |
+| 0        | 04     | “下面有 4 个条目” |
+| 1        | 01     | SM1 类型=1        |
+| 2        | 02     | SM2 类型=2        |
+| 3        | 03     | SM3 类型=3        |
+| 4        | 04     | SM4 类型=4        |
+
+这里的“类型值 1/2/3/4”具体含义要看厂家/ESI定义，但大体就是**为每个 SM 标注用途类型**。
+
+#### 0x1C12 & 0x1C13   SM Assign ——**PDO 挂载关系**
+
+哪辆车拉这张装箱单,
+
+SM2 用哪些 RxPDO？SM3 用哪些 TxPDO？这批打包好的数据，从哪个 DMA 口走
 
 ```xml
 <Object>
@@ -1882,6 +2090,10 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 
 ####  0x1C32 &  0x1C33
 
+ **控制“传输方式”**
+
+这辆车怎么跑（自由跑 / 跟红绿灯 / 跟全局时钟）
+
 ```xml
 <Object>
 <Index>#x1C32</Index>
@@ -1916,24 +2128,13 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 
 #####  0x1C32
 
-1. SubIndex 000 = 0x20
+1)SubIndex 000 = 0x20
 
- 这是“对象头”，不用管
+ 这是“对象头”，不用管,表示后面有多少字节/结构,和 OP 失败无关, 直接忽略.
 
-- 表示后面有多少字节/结构
-- **和 OP 失败无关**
+2)SubIndex 001 = **Synchronization Type = 0x0100**
 
- 直接忽略
-
-------
-
-2. SubIndex 001 = **Synchronization Type = 0x0100**
-
-这是**核心字段**。
-
-0x0100 的真实含义是：
-
-> **SM 同步方式 = SM-Event（基于 SM 事件）**
+这是**核心字段**。0x0100 的真实含义是：**SM 同步方式 = SM-Event（基于 SM 事件）**
 
 也就是：
 
@@ -1942,8 +2143,6 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 - **不依赖 DC 时钟**
 
  用一句工程话说：**“只要有 EtherCAT 帧到，我就拷一次数据”**
-
-------
 
 **==3） SubIndex 004 = Synchronization Types supported = 0x0780==**
 
@@ -1956,8 +2155,6 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 - **支持 ≠ 正在用**
 - 真正用的是 **SubIndex 001**
 
-------
-
 ==**4） SubIndex 005 = Minimum Cycle Time = 0xE0790000**==
 
 - 这是硬件/固件给出的 **最小允许周期**
@@ -1968,9 +2165,7 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 
 从站当前工作模式是： SM-event 模式（非 DC）,SM 拷贝靠 **EtherCAT 帧事件**,**不等 Sync0 / Sync1**,**DC 不是必需条件**.
 
-容易出现的冲突：
-
-主站“以为”你在用 DC， 但你 XML 明确说：我用的是 SM-event
+容易出现的冲突：主站“以为”你在用 DC， 但 XML 明确说：我用的是 SM-event
 
 举一个**典型冲突场景**
 
@@ -1989,13 +2184,9 @@ FSM 在 PRE-OP → SAFE-OP 时，正是顺着这条链路检查“一致性”
 
 - 结果发生什么？
 
-  - 主站：
+  - 主站：“我等 Sync0 再发 OP”
 
-    > “我等 Sync0 再发 OP”
-
-  - 从站：
-
-    > “我根本不等 Sync0，我等 SM-event”
+  - 从站：“我根本不等 Sync0，我等 SM-event”
 
   - **SM 没触发**
 
@@ -2022,16 +2213,12 @@ SM 同步方式（0x1C32 / 1C33）， 与主站实际使用的触发源， 不�
 - 直接进 OP
   ✔ **100% 应该能进**
 
-------
-
  **情况 B（要非常一致）**
 
 - 0x1C32 = DC / Sync0
 - 主站 **开启 DC**
 - 设置 Sync0 周期 ≠ 0
   ✔ 才能进 OP
-
-------
 
  **情况 C（必炸）**
 
@@ -2069,24 +2256,55 @@ SM 同步方式（0x1C32 / 1C33）， 与主站实际使用的触发源， 不�
 
 #####  0x1C33
 
-1） SubIndex 001 = **Synchronization Type = 0x2200**
+```xml
+<Object>
+<Index>#x1C33</Index>
+<Name>SM input parameter</Name>
+<Type>DT1C33</Type>
+<BitSize>488</BitSize>
+<Info>
+<SubItem>
+<Name>SubIndex 000</Name>
+<Info>
+<DefaultData>20</DefaultData>
+</Info>
+</SubItem>
+<SubItem>
+<Name>Synchronization Type</Name>
+<Info>
+<DefaultData>2200</DefaultData>
+</Info>
+</SubItem>
+<SubItem>
+<Name>Synchronization Types supported</Name>
+<Info>
+<DefaultData>0780</DefaultData>
+</Info>
+</SubItem>
+<SubItem>
+<Name>Minimum Cycle Time</Name>
+<Info>
+<DefaultData>E0790000</DefaultData>
+</Info>
+</SubItem>
+</Info>
+</Object>
+```
 
-这是**核心中的核心**。
+1） SubIndex 001 = Synchronization Type = 0x2200
 
-0x2200 的真实含义是：
+这是核心中的核心。
 
-> **SM3（TxPDO）使用 DC 同步方式（Sync0 / Sync1 相关）**
+0x2200 的真实含义是：SM3（TxPDO）使用 DC 同步方式（Sync0 / Sync1 相关）
 
-和你前面那个 **0x1C32 = 0x0100（SM-event）** 对比一下：
+和前面那个 **0x1C32 = 0x0100（SM-event）** 对比一下：
 
-| 对象                      | 同步方式     |
-| ------------------------- | ------------ |
-| **0x1C32（SM2 / RxPDO）** | **SM-event** |
-| **0x1C33（SM3 / TxPDO）** | **DC 同步**  |
+| 对象                  | 同步方式 |
+| --------------------- | -------- |
+| 0x1C32（SM2 / RxPDO） | SM-event |
+| 0x1C33（SM3 / TxPDO） | DC 同步  |
 
  **这就是“打架”的根源。**
-
-------
 
 2） SubIndex 004 = 0x0780（支持的同步类型）
 
@@ -2096,8 +2314,6 @@ SM 同步方式（0x1C32 / 1C33）， 与主站实际使用的触发源， 不�
 
 ❗ **不代表现在用哪个**
  真正用的是 **SubIndex 001**
-
-------
 
 3） SubIndex 005 = Minimum Cycle Time
 
@@ -2260,9 +2476,11 @@ EtherCAT 状态机的一个铁律：**进入 OP 之前：RxPDO 和 TxPDO都必�
 
 否则 **必炸**
 
-####  0x6000 & 0x7000  
+####  0x6000 & 0x7000  信号仓库
 
-Application Object 
+Application Object  
+
+对象字典,我有什么信号.
 
 ```xml
 <Object>
@@ -2297,13 +2515,9 @@ Application Object
 
 ##### 0x6000
 
-> ****
->
-> **`0x6000` 是一个“应用对象（Application Object）”，
-> 用来承载从站“状态/反馈类变量”，
-> 本身不控制通信、不决定同步。**
+**`0x6000` 是一个“应用对象（Application Object）”，用来承载从站“状态/反馈类变量”，本身不控制通信、不决定同步。**它只是**被 PDO 映射来用的数据容器**。
 
-它只是**被 PDO 映射来用的数据容器**。
+对象字典（0x6000）仓库里有哪些货（ActualPosX 是一箱货）
 
 0x6000 在 EtherCAT / CoE 里的角色
 
@@ -2847,9 +3061,13 @@ FMMU = **Fieldbus Memory Management Unit**
 >
 > 三者只要有一个不一致，OP 就一定出问题。
 
+# RxPdo  & TxPdo   ——**映射表**
 
+明确告诉主站：PDO 里有哪些信号,顺序,BitLen,对应哪个 SM,是你 `struct.pack / unpack` 的“唯一依据”.
 
-# RxPdo
+## RxPdo
+
+哪些对象（0x7000 的哪些 SubIndex），会被连续地放进过程数据里？顺序是什么？位宽多少？我要把哪些变量打包成一个 struct，通过网线实时发.
 
 ```xml
 <RxPdo Fixed="true" Mandatory="true" Sm="2">
@@ -3015,7 +3233,24 @@ slave.output = struct.pack("<HHii",
 
 ------
 
-# TxPdo
+## TxPdo  
+
+这次发货装哪几箱、装的顺序、每箱多大.
+
+这是 **ESI 的“PDO 描述层”**，不是对象字典本身。告诉主站：编号为 0x1A00 的这个对象，在“过程数据（Process Data）”场景下，应该被当作一个 TxPDO 使用，并且它的内容是这些 Entry，顺序和位宽如下。不关心 SubIndex 0/1/2 在对象字典里怎么编码,直接把 **最终映射结果** 摊平写成 `<Entry>` 列表,“给司机看的装箱单内容.
+
+| 维度                   | `<Object Index=0x1A00>` | `<TxPdo Index=0x1A00>` |
+| ---------------------- | ----------------------- | ---------------------- |
+| 层级                   | 对象字典（CoE）         | 过程数据描述（ESI）    |
+| 面向谁                 | 从站固件 / SDO          | 主站 / 工程工具        |
+| 描述重点               | 映射表如何存            | PDO 里“最终有什么数据” |
+| 是否关心 BitOffs       | 可能                    | 不关心                 |
+| 是否决定 `slave.input` | 不直接                  | 直接决定               |
+| 是否必须存在           | 是（对象）              | 否（ESI 可省略）       |
+
+ESI 是给“主站/工程师/工具”看的,而 **对象字典是给“协议/设备”用的**。ESI 的设计目标是：让主站不需要解析对象字典细节,就能直接知道,这个 PDO 的过程数据长什么样。.对象字典里的 `0x1A00`是“机器内部的表示”ESI 里的 `<TxPdo Index=0x1A00>`,是“对外公布的最终结果”.
+
+真正决定 `slave.input` 的字节布局的，是 `<TxPdo 1A00>`,用 `<HHii>` unpack，是**完全依据这段来的**,对象字典里的 `DT1A00 / BitOffs`,不能用来直接推断 `slave.input`
 
 ```xml
 <TxPdo Fixed="true" Mandatory="true" Sm="3">
@@ -3052,7 +3287,9 @@ slave.output = struct.pack("<HHii",
 </TxPdo>
 ```
 
- 位宽核算：同样是 12 字节（与 SM3 完全一致）
+ 如果 **不在 TxPDO 里写这一条**：那么 `ActualPosX` 这个变量 **依然存在**,可以用 **SDO 读**,但它 **不会出现在 `slave.input` 里**.
+
+位宽核算：同样是 12 字节（与 SM3 完全一致）
 
 | 条目              | BitLen               |
 | ----------------- | -------------------- |
@@ -3243,9 +3480,7 @@ PDO Mapping 通常指：
 
 ```
 
-这段 **不是“当前配置”**，而是：
-
-> **“从站能力声明 + 可选运行模式列表”**
+这段 **不是“当前配置”**，而是：**“从站能力声明 + 可选运行模式列表”**
 
 如果 AssignActivate ≠ 0，Event 基本是 **DC 驱动**；如果 AssignActivate = 0；Event 多半只是“可选模式”；
 
@@ -3304,12 +3539,9 @@ PDO Mapping 通常指：
 | **0x1C33（TxPDO）** | `0x2200` → **DC Sync0**         |
 | **Sync0 周期**      | `0`（主站未写）                 |
 
-从站一边说“RxPDO 我用 SM-event”
-另一边说：“TxPDO 我等 DC Sync0”，但 DC 的钟：“现在还没敲”，TxPDO 永远等不到触发， **SafeOP → OP 极易失败**。
+从站一边说“RxPDO 我用 SM-event”另一边说：“TxPDO 我等 DC Sync0”，但 DC 的钟：“现在还没敲”，TxPDO 永远等不到触发， **SafeOP → OP 极易失败**。
 
-`<Dc>` 只是“我能不能用 DC”，
- 真正“用不用 DC”，
- 100% 由 0x1C32 / 0x1C33 + 主站决定。
+`<Dc>` 只是“我能不能用 DC”，真正“用不用 DC”， 100% 由 0x1C32 / 0x1C33 + 主站决定。
 
 ***
 
