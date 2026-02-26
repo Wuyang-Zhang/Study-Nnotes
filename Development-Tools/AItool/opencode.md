@@ -1,0 +1,1 @@
+- [Intro | OpenCode](https://opencode.ai/docs/);

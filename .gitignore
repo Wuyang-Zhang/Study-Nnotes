@@ -8,3 +8,7 @@ Start-ROS/BOOK/ROS机器人开发实践_胡春旭.pdf
 *.pptx
 *.pps
 *.ppsx
+
+# Word documents
+*.doc
+*.docx
