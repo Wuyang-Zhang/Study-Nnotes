@@ -578,8 +578,6 @@ Slave3 corrected clock = Reference clock
 
 误差：< 100 ns
 
-------
-
 ### Sync0 是如何产生的？
 
 现在所有从站 clock 相同：
@@ -692,8 +690,6 @@ interrupt Sync0()
 
 所以：所有从站同时执行控制周期
 
-------
-
 ### DC 同步精度
 
 典型：< 100 ns
@@ -722,4 +718,574 @@ EtherCAT DC 的触发时钟来自：Reference Clock Slave 的 ESC clock
 
 使得：所有 ESC clock 完全一致然后每个 ESC：用硬件 comparator 产生 Sync0；从而实现：全网络同步控制周期
 
-[continue](https://chatgpt.com/c/699e6c47-2744-83a3-932d-4f35c0e3fb05) 后两个
+这是 EtherCAT DC 最核心、也是最容易被误解的两个动作。
+
+## “校准频率”和“校准相位”
+
+假设有 4 块手表：
+
+| 手表   | 当前时间    | 走速 |
+| ------ | ----------- | ---- |
+| Slave1 | 10.000000 s | 正常 |
+| Slave2 | 10.000200 s | 稍快 |
+| Slave3 | 9.999800 s  | 稍慢 |
+| Slave4 | 10.000352 s | 稍快 |
+
+问题有两个：
+
+问题1：时间不一样（相位不同）
+
+Slave2：
+
+```text
+比 Slave1 快 200ns
+```
+
+Slave3：
+
+```text
+比 Slave1 慢 200ns
+```
+
+这个叫：
+
+```text
+相位误差（phase offset）
+```
+
+问题2：走速不一样（频率不同）
+
+Slave2：
+
+```text
+每秒多走 1ns
+```
+
+Slave3：
+
+```text
+每秒少走 1ns
+```
+
+这个叫：
+
+```text
+频率误差（frequency drift）
+```
+
+如果不处理：
+
+```text
+时间会越来越不一致
+```
+
+EtherCAT DC 必须解决两个问题
+
+DC做两件事：
+
+```text
+① 校准相位
+② 校准频率
+```
+
+### 校准相位（Phase alignment）
+
+目标：
+
+```text
+让所有从站“当前时间”一致
+```
+
+例如：
+
+Slave1：
+
+```text
+10.000000 s
+```
+
+Slave2：
+
+```text
+10.000200 s
+```
+
+主站写 offset：
+
+```text
+offset = -200ns
+```
+
+Slave2 修正后：
+
+```text
+10.000200 - 200ns = 10.000000 s
+```
+
+现在：
+
+```text
+所有从站时间一致
+```
+
+这叫：
+
+```text
+Phase alignment
+```
+
+#### EtherCAT 中“相位校准”在 ESC 内部怎么实现？
+
+每个 ESC 有寄存器：
+
+```text
+System Time = Local Clock + Offset
+```
+
+主站写：
+
+```text
+Offset register
+```
+
+ESC 自动修正。
+
+不是改变计数速度。
+
+只是：
+
+```text
+改变显示时间
+```
+
+### 校准频率（Frequency lock）
+
+即使现在时间一致：
+
+```text
+Slave1 = 10.000000 s
+Slave2 = 10.000000 s
+```
+
+但如果 Slave2 的晶振稍快：
+
+```text
+1秒后：
+
+Slave1 = 11.000000 s
+Slave2 = 11.000001 s
+```
+
+又不同步了。
+
+所以必须：
+
+```text
+让 clock 走速一致
+```
+
+这叫：
+
+```text
+Frequency lock
+```
+
+#### EtherCAT 如何锁定频率？
+
+ESC 有硬件：
+
+```text
+DC PLL（Phase Locked Loop）
+```
+
+ESC 会不断：
+
+```text
+测量 reference clock
+比较本地clock
+微调本地clock频率
+```
+
+类似：
+
+```text
+GPS同步时钟
+```
+
+ESC 自动完成。
+
+不需要 MCU 参与。
+
+### EtherCAT DC 同步完整过程（真实发生）
+
+主站执行：
+
+```python
+master.config_dc()
+```
+
+内部发生：
+
+#### 步骤 1：选择 reference clock
+
+```text
+Slave1
+```
+
+作为基准。
+
+#### 步骤 2：测量延迟
+
+得到：
+
+```text
+Slave2 delay = 200ns
+Slave3 delay = 256ns
+Slave4 delay = 352ns
+```
+
+#### 步骤 3：写 offset（相位校准）
+
+写入：
+
+```text
+Slave2 offset = -200ns
+Slave3 offset = -256ns
+Slave4 offset = -352ns
+```
+
+现在：
+
+```text
+System Time 完全一致
+```
+
+#### 步骤 4：启动频率锁定（PLL）
+
+ESC 自动：
+
+```text
+微调本地晶振频率
+使其跟随 reference clock
+```
+
+长期误差：
+
+```text
+< 100ns
+```
+
+所有从站：
+
+```text
+System Time 完全一致
+```
+
+例如：
+
+```text
+Slave1 = 1000000000 ns
+Slave2 = 1000000000 ns
+Slave3 = 1000000000 ns
+Slave4 = 1000000000 ns
+```
+
+然后：
+
+```text
+Sync0 在 system time = 1ms
+```
+
+所有从站：
+
+```text
+同时触发 Sync0
+```
+
+误差：
+
+```text
+< 100ns
+```
+
+### 用图解释“频率锁定”和“相位校准”
+
+未校准：
+
+```text
+time →
+
+Slave1:  |----|----|----|
+Slave2:   |----|----|----|
+Slave3: |----|----|----|
+```
+
+相位校准后：
+
+```text
+Slave1:  |----|----|----|
+Slave2:  |----|----|----|
+Slave3:  |----|----|----|
+```
+
+频率锁定后：
+
+长期也不会漂移。
+
+除草机器人伺服的真实行为
+
+DC开启后：
+
+伺服1：
+
+```text
+Sync0 = 1.000000 ms
+```
+
+伺服2：
+
+```text
+Sync0 = 1.000000 ms
+```
+
+伺服3：
+
+```text
+Sync0 = 1.000000 ms
+```
+
+误差：
+
+```text
+< 100ns
+```
+
+完全同步。
+
+EtherCAT DC 同步包含：
+
+```text
+Phase alignment:
+校准“当前时间”
+
+Frequency lock:
+校准“时间流逝速度”
+```
+
+最终：
+
+```text
+所有ESC clock完全一致
+```
+
+相位校准：
+
+```text
+让所有从站“现在几点”一致
+```
+
+频率锁定：
+
+```text
+让所有从站“每秒走多少”一致
+```
+
+
+
+## 如果最远从站的传播延迟或偏差已经接近甚至超过 Sync0 周期，会发生什么？
+
+
+分三种情况讨论——这是 EtherCAT 实际规范里的真实行为。先明确一个核心事实：DC 设计目标是“相位对齐”，不是“补偿无限延迟”
+
+EtherCAT DC 可以补偿：
+
+```text
+传播延迟（propagation delay）
+时钟相位偏移（phase offset）
+频率漂移（frequency drift）
+```
+
+但有一个前提：传播延迟必须远小于 Sync0 周期
+
+否则：无法保证确定性控制
+
+------
+
+### 情况1：传播延迟 < Sync0周期（正常情况）
+
+例如：
+
+```text
+Sync0周期 = 1 ms = 1,000,000 ns
+
+传播延迟：
+
+Slave1 = 0 ns
+Slave2 = 200 ns
+Slave3 = 256 ns
+Slave4 = 352 ns
+```
+
+最大延迟：352 ns << 1,000,000 ns
+
+DC完全可以补偿。
+
+所有从站：Sync0 at t = 1.000000 ms
+
+误差：< 100 ns
+
+这是标准正常情况。
+
+### 情况2：传播延迟接近 Sync0周期（危险情况）
+
+例如：
+
+```text
+Sync0周期 = 1 ms
+
+Slave delay = 950,000 ns
+```
+
+补偿后：ESC仍可同步，但会出现：主站必须提前发送 PDO
+
+否则：从站会错过 Sync0。但 DC 仍然可以工作。
+
+只是：系统裕量非常小
+
+工业上不推荐。
+
+### 情况3：传播延迟 ≥ Sync0周期（关键情况）
+
+例如：
+
+```text
+Sync0周期 = 1 ms
+
+Slave delay = 1.2 ms
+```
+
+此时：DC 无法正常工作。
+
+原因是：
+
+ESC 的 Sync0 comparator 逻辑：
+
+```text
+trigger Sync0 when:
+
+System Time == Sync0 start time + N × cycle time
+```
+
+如果 delay ≥ cycle time，
+
+就会出现：Sync0触发点已经过去
+
+从站会：错过触发  或：触发错误周期
+
+### ESC 的实际行为（重要）
+
+ESC会检测：
+
+```text
+Sync window violation
+DC synchronization error
+```
+
+表现为：
+
+- 从站无法进入 OP
+- AL Status Code 报错
+- 或进入 SAFE-OP + ERROR
+
+典型错误：
+
+```text
+0x2D: Sync error
+0x1A: DC synchronization error
+```
+
+### EtherCAT 如何防止这种情况？
+
+DC 同步过程（config_dc）会测量：
+
+```text
+propagation delay
+```
+
+如果 delay 太大：主站不会启用 DC。或：从站无法进入 OP。
+
+### 实际 EtherCAT 网络传播延迟有多大？
+
+EtherCAT 延迟非常小：
+
+典型：每个从站延迟 ≈ 300 ns，100 个从站：delay ≈ 30 µs，远小于：1 msEtherCAT 最大支持：> 1000 从站仍远小于控制周期。
+
+### 真正可能出问题的不是 propagation delay，而是 clock drift
+
+如果从站 clock drift 太大：ESC PLL 无法锁定。
+
+ESC 会报：DC not synchronized，无法进入 OP。
+
+### EtherCAT DC 的保护机制
+
+ESC 内部有：
+
+```text
+Sync monitor
+PLL lock monitor
+DC deviation monitor
+```
+
+如果偏差超过阈值：
+
+ESC自动：
+
+```text
+disable Sync0
+report error
+prevent OP state
+```
+
+保证安全。
+
+### 工程上“最大允许偏差”的真实数量级
+
+典型伺服驱动：允许：< 10% of cycle time
+
+例如：
+
+```text
+cycle = 1ms
+
+max acceptable error ≈ 100µs
+```
+
+而 EtherCAT 实际误差：< 1µs，远低于限制。
+
+如果最远从站偏离超过 Sync0周期：
+
+会发生：
+
+```text
+1. DC synchronization fail
+
+2. 从站无法进入 OP状态
+
+或
+
+3. ESC报告DC error
+
+或
+
+4. Sync0触发错误周期（极端情况）
+```
+
+系统无法正常运行。
+
+ EtherCAT 几乎不会发生这种情况？因为：EtherCAT 是：on-the-fly processing。传播延迟：极低
+
+例如：100个从站：≈ 30 µs远小于：1 ms。
+
+典型：从站数：2–6个，delay ≈ 1–2 µs；Sync0：1 ms，裕量：500×以上，完全安全。
+
+如果传播延迟 ≥ Sync0周期：EtherCAT DC 无法同步，从站无法进入 OP，系统进入错误状态。但实际 EtherCAT 网络传播延迟远小于周期，这种情况在工程上几乎不会发生。
