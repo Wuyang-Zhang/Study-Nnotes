@@ -1,5 +1,9 @@
 机器人系统架构师,机器人 AI 系统工程师.
 
+## 学习项目
+
+* [Wuyang-Zhang/tensorrt-learning: TensorRT learning notes and experiments](https://github.com/Wuyang-Zhang/tensorrt-learning)（内含有学习项目doc）；
+
 ## Edge AI / Embedded AI（边缘 AI）导读
 
 - Jetson AI Fundamentals：NVIDIA官方课程：[Learn | NVIDIA Developer](https://developer.nvidia.com/embedded/learn)；（重点：Getting Started with AI on Jetson）；
@@ -22,7 +26,7 @@
 
 关键词：**TinyML**，**Edge**；
 
-## 嵌入式 AI 的核心定义
+## 嵌入式 AI 核心定义
 
 嵌入式 AI（Embedded AI）可以定义为：**将人工智能算法部署在嵌入式计算系统中，使设备能够在本地实时感知、决策并驱动物理系统执行任务的技术体系。**
 
@@ -259,7 +263,7 @@ AI模型
 
 ## 嵌入式 AI 技术栈全景图（从硬件到应用）
 
-------
+---
 
 **嵌入式 AI 技术栈全景结构**
 
@@ -329,7 +333,7 @@ Hardware Layer
 └─ Memory / Bus
 ```
 
-------
+---
 
 **最底层：硬件层（Hardware Layer）**
 
@@ -359,7 +363,7 @@ Hardware Layer
 延迟
 ```
 
-------
+---
 
 **系统软件层（System Layer）**
 
@@ -383,7 +387,7 @@ cuDNN
 Driver
 ```
 
-------
+---
 
 **推理引擎层（Inference Engine）**
 
@@ -409,7 +413,7 @@ memory优化
 量化支持
 ```
 
-------
+---
 
 **AI 模型层（AI Model）**
 
@@ -438,7 +442,7 @@ Camera
 苗带识别模型
 ```
 
-------
+---
 
 决策控制层（Decision Layer）
 
