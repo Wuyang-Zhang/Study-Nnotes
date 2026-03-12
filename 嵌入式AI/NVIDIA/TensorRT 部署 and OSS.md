@@ -2,7 +2,7 @@
 
 因为很多模型在官方 TensorRT 中是 **不能直接解析或推理的，需要 OSS 插件支持**。
 
-## TensorRT OSS 
+## TensorRT OSS
 
 **TensorRT OSS = TensorRT 的开源扩展库**
 
@@ -26,7 +26,7 @@ TensorRT OSS 主要包含 **三个核心模块**：
 
 | Parser       | 用途             |
 | ------------ | ---------------- |
-| ONNX Parser  | ONNX → TensorRT  |
+| ONNX Parser  | ONNX → TensorRT |
 | UFF Parser   | TensorFlow旧格式 |
 | Caffe Parser | Caffe模型        |
 
@@ -37,7 +37,7 @@ parser = trt.OnnxParser(network, logger)
 parser.parse(model)
 ```
 
-------
+---
 
 2 Plugin（插件算子）
 
@@ -74,7 +74,7 @@ unsupported layer
 build TensorRT OSS
 ```
 
-------
+---
 
 3 Sample（示例）
 
@@ -190,10 +190,10 @@ TensorRT
 
 | 问题                 | 是否需要 OSS |
 | -------------------- | ------------ |
-| unsupported layer    | ✔            |
-| NMS                  | ✔            |
-| dynamic shape plugin | ✔            |
-| custom layer         | ✔            |
+| unsupported layer    | ✔           |
+| NMS                  | ✔           |
+| dynamic shape plugin | ✔           |
+| custom layer         | ✔           |
 
 所以：TensorRT OSS 几乎是 Jetson 部署必备知识。
 
@@ -327,7 +327,7 @@ Runtime 不做优化，只做：
 - kernel launch
 - CUDA stream执行
 
-------
+---
 
 ### Parser（解析器）【开源】
 
@@ -358,7 +358,7 @@ Parser 只负责：
 
 不负责优化。
 
-------
+---
 
 ### Plugins（插件）【开源】
 
@@ -370,10 +370,10 @@ Plugin 用来解决：
 
 | 算子       | 是否需要plugin |
 | ---------- | -------------- |
-| NMS        | ✔              |
-| ROIAlign   | ✔              |
-| DeformConv | ✔              |
-| GroupNorm  | ✔              |
+| NMS        | ✔             |
+| ROIAlign   | ✔             |
+| DeformConv | ✔             |
+| GroupNorm  | ✔             |
 
 例如 YOLO：
 
@@ -439,9 +439,9 @@ TensorRT Engine
 CUDA kernel execution
 ```
 
-------
+---
 
-### Engine 
+### Engine
 
 Engine 是：TensorRT 编译后的推理程序。里面包含：
 
@@ -519,7 +519,7 @@ TensorCoreGEMM
 Output
 ```
 
-------
+---
 
 2 GPU kernel 选择
 
@@ -553,7 +553,7 @@ layer2 → kernelA
 
 所以运行时不需要再搜索。
 
-------
+---
 
 3 Tensor memory layout
 
@@ -590,7 +590,7 @@ tensor stride
 memory alignment
 ```
 
-------
+---
 
 4 GPU内存规划
 
@@ -624,7 +624,7 @@ memory reuse plan
 
 因此 runtime 不需要再申请内存。
 
-------
+---
 
 5 执行顺序（Execution schedule）
 
@@ -657,7 +657,7 @@ Layer3
 
 Engine 中存的是：execution DAG，即：执行依赖图
 
-------
+---
 
 6 Precision信息
 
@@ -808,7 +808,7 @@ GPU launch kernel
 
 每次 kernel launch 都有开销。
 
-------
+---
 
 TensorRT 执行方式
 
@@ -834,7 +834,7 @@ global memory access
 
 性能提升非常明显。
 
-------
+---
 
 ### 第二大优化：Memory Reuse（显存复用）
 
@@ -864,7 +864,7 @@ tensor4
 
 显存会一直占用。
 
-------
+---
 
 TensorRT 会做生命周期分析
 
@@ -892,7 +892,7 @@ Layer4 → bufferA (复用)
 
 这在 Jetson 上 **特别重要**。
 
-------
+---
 
 ### 第三大优化：Tensor Layout 优化
 
@@ -935,7 +935,7 @@ TensorCore
 
 PyTorch 很难自动做到这一点。
 
-------
+---
 
 ### 第四大优化：Kernel 自动选择
 
@@ -973,7 +973,7 @@ auto tuning
 
 PyTorch 通常不会在部署阶段做这么重的搜索。
 
-------
+---
 
 ### 第五个隐藏优化：Layer Scheduling
 
@@ -1014,7 +1014,7 @@ parallel
 
 提高 GPU occupancy。
 
-------
+---
 
 ### FP16 / INT8 优化
 
@@ -1051,7 +1051,7 @@ INT8 TensorCore
 
 速度更高。
 
-------
+---
 
 ### PyTorch 为什么慢
 
@@ -1087,7 +1087,7 @@ TensorRT 是：
 专门部署优化器
 ```
 
-------
+---
 
 ### 真实性能差异
 
@@ -1104,7 +1104,7 @@ YOLOv5s
 
 Jetson 上差距更大。
 
-------
+---
 
 ### TensorRT本质
 
@@ -1120,7 +1120,7 @@ Jetson 上差距更大。
 GPU执行程序
 ```
 
-------
+---
 
 ### 部署工程师真正需要理解的体系
 
@@ -1163,7 +1163,7 @@ End-to-End latency 最小
 
 下面是 **Jetson 上常用的 5 个核心优化方法**。
 
-------
+---
 
 一、Zero-Copy（零拷贝）
 
@@ -1212,7 +1212,7 @@ CPU postprocess
 
 非常浪费带宽。
 
-------
+---
 
 Zero-Copy 的思路
 
@@ -1236,7 +1236,7 @@ DMA buffer
 CUDA mapped memory
 ```
 
-------
+---
 
 二、Pinned Memory（锁页内存）
 
@@ -1283,7 +1283,7 @@ cudaHostAlloc(&host_buffer, size, cudaHostAllocDefault);
 memcpy H2D 更快
 ```
 
-------
+---
 
 三、CUDA Stream 并行
 
@@ -1332,7 +1332,7 @@ GPU 可以：
 compute + copy overlap
 ```
 
-------
+---
 
 四、Pipeline 并行
 
@@ -1381,7 +1381,7 @@ capture → preprocess → inference → postprocess
 
 系统 FPS 会明显提高。
 
-------
+---
 
 五、Batch / Tensor 优化
 
@@ -1417,7 +1417,7 @@ batch = 1
 实时性更重要
 ```
 
-------
+---
 
 六、真实 Jetson 系统 pipeline
 
@@ -1443,7 +1443,7 @@ CPU decision
 尽量减少 CPU 参与
 ```
 
-------
+---
 
 七、很多系统慢的真正原因
 
@@ -1468,7 +1468,7 @@ Preprocess
 Postprocess
 ```
 
-------
+---
 
 八、农业机器人视觉系统的典型架构
 
@@ -1496,7 +1496,7 @@ Jetson Orin 上可以做到：
 30–60 FPS
 ```
 
-------
+---
 
 九、一个非常实用的工程经验
 
@@ -1534,7 +1534,6 @@ TensorRT 快
 
 ## **工业机器人常用的低延迟视觉架构（很多农业机器人、无人车都在用）**
 
-
 这种架构的核心目标只有一个：
 
 ```text
@@ -1543,7 +1542,7 @@ TensorRT 快
 
 在 Jetson 上可以把 **端到端视觉延迟压到 10 ms 左右**。
 
-------
+---
 
 一、工业级视觉 pipeline 架构
 
@@ -1571,7 +1570,7 @@ CPU control decision
 图像一旦进入 GPU，就尽量不要回 CPU
 ```
 
-------
+---
 
 二、为什么 GStreamer 很重要
 
@@ -1602,7 +1601,7 @@ GPU 再拷贝一次
 
 延迟会增加。
 
-------
+---
 
 三、Jetson 推荐的摄像头 pipeline
 
@@ -1642,7 +1641,7 @@ GPU memory
 
 而不是 CPU 内存。
 
-------
+---
 
 四、NVMM buffer 的意义
 
@@ -1676,7 +1675,7 @@ CUDA
 CPU memcpy
 ```
 
-------
+---
 
 五、GPU 预处理
 
@@ -1713,7 +1712,7 @@ CUDA kernel
 VPI
 ```
 
-------
+---
 
 六、TensorRT 推理
 
@@ -1735,7 +1734,7 @@ GPU kernel execution
 
 取决于模型。
 
-------
+---
 
 七、GPU 后处理
 
@@ -1772,7 +1771,7 @@ BatchedNMS_TRT
 NMS 在 GPU 完成
 ```
 
-------
+---
 
 八、BEV / IPM GPU 化
 
@@ -1815,7 +1814,7 @@ CPU 上可能：
 5 ms
 ```
 
-------
+---
 
 九、CPU 只做决策
 
@@ -1837,7 +1836,7 @@ EtherCAT
 
 CPU 不参与视觉计算。
 
-------
+---
 
 十、完整工业视觉 pipeline
 
@@ -1867,7 +1866,7 @@ CPU control decision
 CPU 占用低
 ```
 
-------
+---
 
 十一、延迟对比（真实系统）
 
@@ -1891,7 +1890,7 @@ Camera → CPU → GPU → CPU
 ≈ 18 ms
 ```
 
-------
+---
 
 优化 pipeline：
 
@@ -1915,7 +1914,7 @@ Camera → GPU → TensorRT → GPU
 
 提升非常明显。
 
-------
+---
 
 十二、农业机器人系统中的意义
 
@@ -1976,7 +1975,7 @@ IPM
 
 系统稳定性会明显提高。
 
-------
+---
 
 十三、一个非常关键的工程建议
 
@@ -2030,19 +2029,16 @@ kernel选择
 
 1. ONNX导出
 2. TensorRT Builder
-
 3. TensorRT Runtime
-
 4. Plugin机制
-5.  CUDA memory
+5. CUDA memory
 
 高级能力
 
 1. TensorRT OSS编译
-2.  custom plugin
-
+2. custom plugin
 3. INT8 calibration
-4.  pipeline优化
+4. pipeline优化
 
 ### 为什么 Engine 只能在特定 GPU 上运行
 
@@ -2099,7 +2095,7 @@ Engine 500MB
 
 核心原因其实有 **4个主要部分**。
 
-------
+---
 
 1 Engine 里面存了大量 kernel tactic 信息
 
@@ -2156,7 +2152,7 @@ tensor format
 
 每层都要保存 metadata。
 
-------
+---
 
 2Kernel 实现信息
 
@@ -2182,7 +2178,7 @@ vector width
 
 这些信息全部会被序列化到 engine 里。
 
-------
+---
 
 3、Dynamic Shape 支持
 
@@ -2213,7 +2209,7 @@ Engine 中会包含：
 
 这会显著增大 Engine。
 
-------
+---
 
 4 Plugin 信息
 
@@ -2235,7 +2231,7 @@ class numbers
 
 这些都会被写入 Engine。
 
-------
+---
 
 5、INT8 calibration 数据
 
@@ -2263,7 +2259,7 @@ layer3 scale
 
 这些也是额外数据。
 
-------
+---
 
 6 Tensor Memory Plan
 
@@ -2289,7 +2285,7 @@ tensorB → buffer2
 tensorC → buffer1 reuse
 ```
 
-------
+---
 
 7 为什么 ONNX 很小
 
@@ -2328,7 +2324,7 @@ memory规划
 tensor格式
 ```
 
-------
+---
 
 八、一个真实案例
 
@@ -2349,7 +2345,7 @@ dynamic shape
 INT8 scale
 ```
 
-------
+---
 
 九、Engine 是否可以缩小
 
@@ -2369,7 +2365,7 @@ INT8 scale
 
 Engine 会小很多。
 
-------
+---
 
 2 减少 optimization profile
 
@@ -2383,7 +2379,7 @@ profile3 batch16
 
 每个 profile 都增加 Engine。
 
-------
+---
 
 3 减少 tactic sources
 
@@ -2397,13 +2393,13 @@ TensorRT kernels
 
 限制来源可以减小 Engine。
 
-------
+---
 
 4 使用 FP16 而不是 INT8
 
 INT8 Engine 往往更大。
 
-------
+---
 
 十、Engine 为什么加载很快
 
@@ -2427,7 +2423,7 @@ launch kernels
 
 不需要再优化。
 
-------
+---
 
 十一、TensorRT Engine 的本质
 
@@ -2461,7 +2457,7 @@ TensorRT       15 ms
 甚至更慢。
 通常原因集中在 **6类问题**。
 
-------
+---
 
 一、Layer Fusion 没成功
 
@@ -2516,7 +2512,7 @@ TensorRT kernel数量 > PyTorch
 
 自然就慢。
 
-------
+---
 
 二、Kernel tactic 选错
 
@@ -2557,7 +2553,7 @@ Winograd kernel
 重新 build engine
 ```
 
-------
+---
 
 三、Dynamic Shape 带来的开销
 
@@ -2599,7 +2595,7 @@ batch = 1
 完全静态优化
 ```
 
-------
+---
 
 四、Memory Bandwidth 成为瓶颈
 
@@ -2627,7 +2623,7 @@ global memory read/write
 
 TensorRT 的优化空间就很小。
 
-------
+---
 
 五、Plugin 实现效率低
 
@@ -2664,7 +2660,7 @@ shared memory利用不好
 warp调度不好
 ```
 
-------
+---
 
 六、小模型 GPU 利用率低
 
@@ -2690,7 +2686,7 @@ memory transfer
 
 这时 TensorRT优势不明显。
 
-------
+---
 
 七、CPU / GPU 数据拷贝成为瓶颈
 
@@ -2717,7 +2713,7 @@ memcpy > compute
 
 TensorRT再快也没用。
 
-------
+---
 
 八、真实工程中最常见的原因
 
@@ -2731,7 +2727,7 @@ TensorRT再快也没用。
 | kernel tactic     | 15%  |
 | memory bottleneck | 10%  |
 
-------
+---
 
 九、如何判断 TensorRT 是否优化成功
 
@@ -2761,7 +2757,7 @@ Layer3  NMS         2.4 ms
 瓶颈在哪
 ```
 
-------
+---
 
 十、一个实际经验
 
@@ -2791,7 +2787,7 @@ TensorRT 12 ms
 
 几乎没提升。
 
-------
+---
 
 十一、真正的 TensorRT 工程能力
 
@@ -2824,7 +2820,7 @@ building engine, please wait ...
 
 很多人以为：TensorRT只是在“转换模型”。其实完全不是。**TensorRT Builder 本质上是在做一次“编译 + 搜索优化”过程。**
 
-------
+---
 
 一、TensorRT Builder 在干什么
 
@@ -2846,7 +2842,7 @@ tactic search
 kernel auto-tuning
 ```
 
-------
+---
 
 二、一个卷积层到底有多少实现方式
 
@@ -2881,7 +2877,7 @@ memory strategy
 几十到上百种 kernel
 ```
 
-------
+---
 
 三、TensorRT 如何选择最快 kernel
 
@@ -2924,7 +2920,7 @@ tactic3
 
 并写入 engine。
 
-------
+---
 
 四、为什么需要真实 benchmark
 
@@ -2950,7 +2946,7 @@ Jetson Orin 可能慢
 在当前 GPU 上测试
 ```
 
-------
+---
 
 五、Builder 实际执行流程
 
@@ -2980,7 +2976,7 @@ Serialize engine
 Kernel tactic search
 ```
 
-------
+---
 
 六、为什么模型越大 build 越慢
 
@@ -3022,7 +3018,7 @@ YOLOv5
 几十秒
 ```
 
-------
+---
 
 七、workspace 对 build 时间影响很大
 
@@ -3053,7 +3049,7 @@ Builder 会测试更多算法。
 更快 inference
 ```
 
-------
+---
 
 八、Dynamic Shape 会进一步放大搜索空间
 
@@ -3082,7 +3078,7 @@ batch 8
 
 所以 build 时间会成倍增加。
 
-------
+---
 
 九、为什么 build 完后推理很快
 
@@ -3105,7 +3101,7 @@ graph optimization
 
 所以 runtime 非常快。
 
-------
+---
 
 十、TensorRT Builder 本质是什么
 
@@ -3137,7 +3133,7 @@ AI 编译器 + 自动性能搜索系统
 模型 → GPU程序
 ```
 
-------
+---
 
 十一、工程实践中的经验
 
@@ -3161,7 +3157,7 @@ build 太慢
 runtime 很快
 ```
 
-------
+---
 
 十二、为什么 Jetson 上 build 特别慢
 
@@ -3192,7 +3188,7 @@ GPU架构一致
 Orin build → Orin run
 ```
 
-------
+---
 
 ### **为什么 TensorRT 有时候 build 成功，但 runtime 会报错？**
 
@@ -3221,7 +3217,7 @@ CUDA error
 
 实际上原因通常集中在 **6类问题**。
 
-------
+---
 
 一、GPU 架构不一致（最常见）
 
@@ -3276,7 +3272,7 @@ Engine 必须：
 Orin build → Orin run
 ```
 
-------
+---
 
 二、TensorRT 版本不一致
 
@@ -3308,7 +3304,7 @@ engine deserialization failed
 build TRT version = runtime TRT version
 ```
 
-------
+---
 
 三、Plugin 没加载
 
@@ -3348,7 +3344,7 @@ initLibNvInferPlugins(logger, "");
 LD_PRELOAD=libnvinfer_plugin.so
 ```
 
-------
+---
 
 四、Dynamic Shape 没设置
 
@@ -3376,7 +3372,7 @@ invalid binding dimensions
 实际 tensor shape
 ```
 
-------
+---
 
 五、Binding Index 错误
 
@@ -3413,7 +3409,7 @@ invalid binding
 输入输出顺序搞错
 ```
 
-------
+---
 
 六、GPU 内存不足
 
@@ -3445,7 +3441,7 @@ Jetson 的显存通常：
 加载失败
 ```
 
-------
+---
 
 七、ONNX 与 Engine 不一致
 
@@ -3467,7 +3463,7 @@ runtime 仍使用旧 engine
 shape mismatch
 ```
 
-------
+---
 
 八、一个真实 Jetson 例子
 
@@ -3506,7 +3502,7 @@ Jetson build engine
 cross build 同架构
 ```
 
-------
+---
 
 九、排查 Runtime 错误的标准步骤
 
@@ -3518,7 +3514,7 @@ cross build 同架构
 dpkg -l | grep TensorRT
 ```
 
-------
+---
 
 2 查看 GPU 架构
 
@@ -3526,7 +3522,7 @@ dpkg -l | grep TensorRT
 deviceQuery
 ```
 
-------
+---
 
 3 打开 TensorRT verbose
 
@@ -3534,7 +3530,7 @@ deviceQuery
 ILogger::Severity::kVERBOSE
 ```
 
-------
+---
 
 4 打印 binding
 
@@ -3542,7 +3538,7 @@ ILogger::Severity::kVERBOSE
 engine->getBindingName(i)
 ```
 
-------
+---
 
 5 查看 dynamic shape
 
@@ -3550,7 +3546,7 @@ engine->getBindingName(i)
 context->getBindingDimensions
 ```
 
-------
+---
 
 十、部署工程师最重要的一条经验
 
@@ -3570,7 +3566,7 @@ build once run everywhere
 
 TensorRT 并不是这样设计的。
 
-------
+---
 
 ### **为什么很多 Jetson 系统 FPS 会突然掉到一半？**
 
@@ -3589,7 +3585,7 @@ TensorRT 并不是这样设计的。
 Jetson 热降频（Thermal Throttling）
 ```
 
-------
+---
 
 一、什么是热降频
 
@@ -3615,7 +3611,7 @@ Jetson 的 CPU / GPU 都有温度保护机制。
 TensorRT 推理速度直接下降
 ```
 
-------
+---
 
 二、为什么 Jetson 特别容易热降频
 
@@ -3633,7 +3629,7 @@ Jetson 是 **嵌入式 SoC**：
 | ------------ | ------ |
 | GPU          | Ampere |
 | 最大功耗     | 25W    |
-| 核心温度限制 | ~85°C  |
+| 核心温度限制 | ~85°C |
 
 如果视觉系统一直满载：
 
@@ -3644,7 +3640,7 @@ CPU 70%
 
 温度会很快上升。
 
-------
+---
 
 三、热降频在机器人系统里非常常见
 
@@ -3676,7 +3672,7 @@ CPU + GPU 同时高负载。
 thermal throttle
 ```
 
-------
+---
 
 四、如何判断是不是热降频
 
@@ -3719,7 +3715,7 @@ temp GPU 90C
 发生热降频
 ```
 
-------
+---
 
 五、查看频率变化
 
@@ -3749,7 +3745,7 @@ cat /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/cur_freq
 
 说明已经降频。
 
-------
+---
 
 六、Jetson 默认功耗模式
 
@@ -3775,7 +3771,7 @@ sudo nvpmodel -q
 GPU频率被限制
 ```
 
-------
+---
 
 七、开启最大性能模式
 
@@ -3800,7 +3796,7 @@ GPU频率锁定
 动态频率波动
 ```
 
-------
+---
 
 八、散热设计非常关键
 
@@ -3820,13 +3816,13 @@ GPU频率锁定
 大尺寸铝散热器
 ```
 
-------
+---
 
 2 主动风扇
 
 比被动散热稳定很多。
 
-------
+---
 
 3 风道设计
 
@@ -3836,7 +3832,7 @@ GPU频率锁定
 进风 → 散热片 → 出风
 ```
 
-------
+---
 
 4 外壳散热
 
@@ -3848,7 +3844,7 @@ Jetson 散热器连接机箱
 
 机箱本身当散热器。
 
-------
+---
 
 九、农业机器人实际案例
 
@@ -3878,7 +3874,7 @@ GPU 1100 MHz → 600 MHz
 稳定 35 FPS
 ```
 
-------
+---
 
 十、工程上一个非常重要的习惯
 
@@ -3930,7 +3926,7 @@ thermal throttling
 算法问题
 ```
 
-------
+---
 
 ### 为什么很多 Jetson 视觉系统 GPU 只有 40% 利用率？
 
@@ -3945,7 +3941,7 @@ CPU usage: 90%
 
 其实大多数情况下是 **CPU 在拖慢 GPU**，导致 GPU 一直在“等数据”。
 
-------
+---
 
 一、GPU 推理其实非常快
 
@@ -3971,7 +3967,7 @@ TensorRT inference ≈ 4 ms
 
 原因是 pipeline 中其他部分更慢。
 
-------
+---
 
 二、典型视觉 pipeline
 
@@ -4005,7 +4001,7 @@ CPU NMS
 
 GPU 实际只干了 **很少的工作**。
 
-------
+---
 
 三、CPU 会成为瓶颈的几个典型环节
 
@@ -4044,7 +4040,7 @@ CPU 可能要：
 6–10 ms
 ```
 
-------
+---
 
 2 NMS（非极大值抑制）
 
@@ -4067,7 +4063,7 @@ NMS
 CPU NMS ≈ 5–10 ms
 ```
 
-------
+---
 
 3 BEV / IPM 变换
 
@@ -4085,7 +4081,7 @@ warpPerspective
 ≈ 5 ms
 ```
 
-------
+---
 
 4 数据拷贝
 
@@ -4104,7 +4100,7 @@ GPU → CPU
 
 也会占几毫秒。
 
-------
+---
 
 四、GPU 为什么会闲着
 
@@ -4138,7 +4134,7 @@ GPU真正工作时间：
 4 / 20 ≈ 20%
 ```
 
-------
+---
 
 五、正确的工程做法
 
@@ -4154,7 +4150,7 @@ GPU真正工作时间：
 CPU + GPU 混合
 ```
 
-------
+---
 
 六、常见优化方法
 
@@ -4184,7 +4180,7 @@ Jetson 上 NVIDIA 推荐：
 VPI (Vision Programming Interface)
 ```
 
-------
+---
 
 2 GPU NMS
 
@@ -4203,7 +4199,7 @@ NMS 在 GPU 上完成
 
 避免 CPU postprocess。
 
-------
+---
 
 3 GPU BEV / warp
 
@@ -4227,7 +4223,7 @@ VPI warp
 
 速度会明显提升。
 
-------
+---
 
 4 减少 CPU↔GPU memcpy
 
@@ -4251,7 +4247,7 @@ DMA buffer
 zero-copy
 ```
 
-------
+---
 
 七、一个真实系统优化案例
 
@@ -4302,7 +4298,7 @@ GPU NMS
 6 ms → 160 FPS
 ```
 
-------
+---
 
 八、农业机器人视觉系统建议架构
 
@@ -4340,7 +4336,7 @@ CPU 决策
 
 系统会非常稳定。
 
-------
+---
 
 九、一个经验判断方法
 
@@ -4363,7 +4359,7 @@ CPU bottleneck
 模型太慢
 ```
 
-------
+---
 
 十、总结一句话
 
@@ -4379,9 +4375,1417 @@ CPU 在拖慢 GPU
 TensorRT 不够快
 ```
 
-------
+---
 
+### **为什么 **ONNX **模型**可以**成功**导出，**但 **TensorRT **构**建 **engine **时**却**失败？
 
+很多人第一次遇到都会觉得奇怪，因为流程是：
 
+```
+PyTorch → ONNX → TensorRT
+```
 
+既然 ONNX 已经成功生成了，为什么 TensorRT 还会报错？
 
+原因在于：**ONNX 和 TensorRT 的角色不同。**
+
+---
+
+1 ONNX 只是一个“中间表示”
+
+ONNX 的定位是：
+
+```
+模型交换格式
+```
+
+类似于：
+
+```
+深度学习界的 IR (Intermediate Representation)
+```
+
+ONNX 只做两件事：
+
+```
+描述计算图
+定义算子
+```
+
+例如一个 ONNX graph：
+
+```
+Conv
+BatchNorm
+Relu
+Add
+Reshape
+MatMul
+```
+
+它只是：
+
+```
+一种模型描述语言
+```
+
+并不保证：
+
+```
+推理框架能执行
+```
+
+---
+
+2 TensorRT 必须真的执行这些算子
+
+TensorRT 在解析 ONNX 时：
+
+```
+ONNX Parser
+      ↓
+构建 TensorRT network
+      ↓
+寻找 kernel
+      ↓
+生成 engine
+```
+
+如果 TensorRT 发现：
+
+```
+某个算子没有实现
+```
+
+就会报错。
+
+例如：
+
+```
+Unsupported operator: grid_sample
+```
+
+---
+
+3 ONNX 支持的算子远多于 TensorRT
+
+ONNX 的 operator set 非常大，例如：
+
+```
+Conv
+Add
+Reshape
+Gather
+Scatter
+GridSample
+NonZero
+TopK
+Range
+CumSum
+```
+
+而 TensorRT 支持的只有一部分：
+
+```
+Conv
+Pooling
+Activation
+Elementwise
+GEMM
+Reduce
+Concat
+```
+
+所以：
+
+```
+ONNX能导出
+≠ TensorRT能执行
+```
+
+---
+
+4 一个真实例子
+
+例如 PyTorch 模型里：
+
+```python
+x = torch.arange(0, n)
+```
+
+ONNX 会导出：
+
+```
+Range operator
+```
+
+但 TensorRT 不支持：
+
+```
+Range
+```
+
+于是构建 engine 时就失败。
+
+---
+
+5 动态 shape 也可能导致失败
+
+ONNX 支持非常复杂的：
+
+```
+dynamic shape
+```
+
+例如：
+
+```
+batch size 不固定
+sequence length 不固定
+```
+
+但 TensorRT 有限制。
+
+例如：
+
+```
+某些算子必须静态 shape
+```
+
+否则会报错。
+
+---
+
+6 有些 ONNX 算子 TensorRT 解析不了
+
+例如：
+
+```
+GatherND
+ScatterND
+NonZero
+GridSample
+```
+
+这些算子：
+
+```
+需要复杂 memory indexing
+```
+
+TensorRT 没实现。
+
+---
+
+7 ONNX exporter 有时会生成复杂 graph
+
+有些 PyTorch 操作会被导出为：
+
+```
+很多基础算子组合
+```
+
+例如：
+
+```
+LayerNorm
+```
+
+可能变成：
+
+```
+ReduceMean
+Sub
+Pow
+ReduceMean
+Add
+Sqrt
+Div
+Mul
+Add
+```
+
+TensorRT 可能解析失败。
+
+---
+
+8 ONNX version 也可能导致问题
+
+ONNX 有：
+
+```
+opset 9
+opset 11
+opset 13
+opset 17
+```
+
+不同 opset：
+
+```
+算子定义不同
+```
+
+TensorRT 只支持某些版本。
+
+---
+
+9 一个典型错误流程
+
+```
+PyTorch 模型
+    ↓
+torch.onnx.export
+    ↓
+生成 onnx
+    ↓
+TensorRT parser
+    ↓
+报错 unsupported operator
+```
+
+这在部署里  **非常常见** 。
+
+---
+
+10 常见解决方案
+
+工程上通常有几种解决方式：
+
+① 修改模型结构
+
+避免使用不支持算子。
+
+---
+
+② ONNX graph surgery
+
+修改 ONNX graph：
+
+```
+删除节点
+替换节点
+```
+
+常用工具：
+
+```
+onnx-graphsurgeon
+polygraphy
+```
+
+---
+
+③ 写 TensorRT plugin
+
+实现自定义算子。
+
+---
+
+④ 使用 ONNXRuntime
+
+如果 TensorRT 不支持：
+
+```
+退回 ONNXRuntime
+```
+
+但速度通常慢一些。
+
+---
+
+11 实际部署经验
+
+很多团队在设计模型时就会考虑：
+
+```
+TensorRT friendly architecture
+```
+
+例如：
+
+```
+Conv
+BN
+ReLU
+Add
+Concat
+Reshape
+```
+
+这些算子：
+
+```
+100% 支持
+```
+
+---
+
+12 总结一句话
+
+ONNX 能导出但 TensorRT 构建失败的原因：
+
+```
+ONNX 是模型描述格式
+TensorRT 是执行框架
+```
+
+ONNX 可以描述很多算子：
+
+```
+但 TensorRT 不一定实现
+```
+
+---
+
+### 大模型推理很多时候是 memory bound，而不是 compute bound？
+
+GPU 这么多 TFLOPS，为什么推理还是很慢？
+
+关键原因是：**很多深度学习计算是 memory-bound（受内存带宽限制），而不是 compute-bound（受算力限制）**。
+
+---
+
+1 Compute-bound vs Memory-bound
+
+在 GPU 计算中，性能瓶颈通常来自两种资源：
+
+| 类型                    | 含义                         |
+| ----------------------- | ---------------------------- |
+| **Compute-bound** | 计算能力不足（算力瓶颈）     |
+| **Memory-bound**  | 内存带宽不足（数据读取瓶颈） |
+
+简单理解：
+
+```
+Compute-bound → GPU算不过来
+Memory-bound  → GPU在等数据
+```
+
+---
+
+2 GPU 的算力 vs 内存带宽
+
+现代 GPU 的算力非常高，例如（大致数量级）：
+
+| GPU  | FP16算力     | 显存带宽  |
+| ---- | ------------ | --------- |
+| A100 | ~312 TFLOPS  | ~1.6 TB/s |
+| H100 | ~1000 TFLOPS | ~3 TB/s   |
+
+注意：
+
+```
+算力增长远快于内存带宽
+```
+
+所以很多算法变成：
+
+```
+GPU在等数据
+```
+
+而不是：
+
+```
+GPU在算
+```
+
+---
+
+3 一个简单例子
+
+假设计算：
+
+```
+y = a + b
+```
+
+计算量：
+
+```
+1 FLOP
+```
+
+但需要：
+
+```
+读a
+读b
+写y
+```
+
+需要  **3 次 memory access** 。
+
+如果 memory 很慢：
+
+```
+GPU大部分时间在等数据
+```
+
+---
+
+4 Transformer 为什么常常 memory-bound
+
+Transformer 的很多操作属于：
+
+```
+elementwise operation
+```
+
+例如：
+
+```
+LayerNorm
+Add
+ReLU
+Softmax
+```
+
+这些算子特点：
+
+```
+计算量少
+数据量大
+```
+
+例如：
+
+```
+softmax
+```
+
+需要：
+
+```
+读tensor
+算exp
+写tensor
+```
+
+几乎所有时间都在  **读写显存** 。
+
+---
+
+5 Attention 的 memory 问题
+
+传统 attention：
+
+```
+QK^T
+softmax
+softmax × V
+```
+
+中间会产生：
+
+```
+N × N attention matrix
+```
+
+如果：
+
+```
+N = 4096
+```
+
+矩阵大小：
+
+```
+4096² ≈ 16M
+```
+
+需要：
+
+```
+写入显存
+再读取
+```
+
+大量 memory IO。
+
+---
+
+6 GPU 内存层次
+
+GPU 内存有多个层级：
+
+```
+register        (最快)
+shared memory
+L2 cache
+global memory   (最慢)
+```
+
+global memory（显存）延迟很高。
+
+很多算子性能瓶颈就在：
+
+```
+global memory
+```
+
+---
+
+7 FlashAttention 为什么快
+
+FlashAttention 的关键思想：
+
+```
+减少 global memory 访问
+```
+
+传统 attention：
+
+```
+QK^T → 写显存
+softmax → 写显存
+```
+
+FlashAttention：
+
+```
+block计算
+shared memory
+不写N×N矩阵
+```
+
+因此：
+
+```
+IO减少
+速度提升
+```
+
+---
+
+8 Transformer 推理中的 memory 瓶颈
+
+LLM 推理的主要瓶颈其实是：
+
+```
+KV cache 读取
+```
+
+例如：
+
+```
+seq_len = 4096
+hidden = 4096
+layers = 32
+```
+
+每一步 attention 都要读取：
+
+```
+4096 × hidden
+```
+
+KV cache。
+
+计算量不算特别大，但：
+
+```
+读取数据巨大
+```
+
+所以：
+
+```
+memory bound
+```
+
+---
+
+9 为什么很多算子优化关注 memory
+
+很多优化其实是在减少 IO：
+
+例如：
+
+| 技术           | 作用                     |
+| -------------- | ------------------------ |
+| FlashAttention | 减少 attention matrix IO |
+| Kernel fusion  | 减少中间tensor写入       |
+| TensorRT       | 减少kernel数量           |
+| PagedAttention | 优化KV cache访问         |
+
+这些优化：
+
+```
+减少 memory access
+```
+
+而不是：
+
+```
+减少计算量
+```
+
+---
+
+10 一个重要公式：Arithmetic Intensity
+
+衡量算子是否 memory-bound 的指标：
+
+```
+Arithmetic Intensity
+```
+
+定义：
+
+```
+FLOPs / Memory Access
+```
+
+如果：
+
+```
+计算多
+数据少
+```
+
+→ compute-bound
+
+如果：
+
+```
+计算少
+数据多
+```
+
+→ memory-bound
+
+Transformer 很多算子属于后者。
+
+---
+
+11 一个直观例子
+
+GPU 可以：
+
+```
+1秒计算 1000亿次
+```
+
+但显存读取只能：
+
+```
+1秒读取 1亿数据
+```
+
+如果算法需要：
+
+```
+读100亿数据
+```
+
+GPU 就会：
+
+```
+等待数据
+```
+
+---
+
+12 总结
+
+很多 AI 推理系统的瓶颈其实不是算力，而是：
+
+```
+memory bandwidth
+```
+
+所以现代优化重点是：
+
+```
+减少显存访问
+算子融合
+IO-aware algorithm
+```
+
+FlashAttention、vLLM、TensorRT 都是在解决这个问题。
+
+### 为什么小模型在 GPU 上反而跑不快？
+
+**很多做模型部署的人突然顿悟的知识点** ：理解这个之后，你会彻底明白：**什么时候 GPU 其实不适合跑模型。**
+
+核心原因有三个：
+
+```
+1 kernel launch latency
+2 GPU 并行度利用不足（occupancy）
+3 数据传输开销
+```
+
+1 GPU 的设计目标
+
+GPU 是为 **大规模并行计算**设计的。
+
+一个 GPU 可能有：
+
+```
+几千个 CUDA core
+```
+
+例如：
+
+| GPU         | CUDA core |
+| ----------- | --------- |
+| RTX 3090    | 10496     |
+| A100        | 6912      |
+| Jetson Orin | ~2000     |
+
+这些核心只有在：
+
+```
+大量数据并行
+```
+
+时才有意义。
+
+---
+
+2 小模型的问题：并行度不足
+
+假设一个模型只有：
+
+```
+64 × 64 matrix multiply
+```
+
+那么：
+
+```
+4096 个元素
+```
+
+GPU 的几千个核心其实用不满。
+
+示意：
+
+```
+GPU core: ██████████████████████
+实际使用: ███
+```
+
+大部分核心：
+
+```
+空闲
+```
+
+所以性能没有发挥出来。
+
+---
+
+3 Kernel launch latency
+
+每次 GPU 计算都需要：
+
+```
+CPU → GPU 启动 kernel
+```
+
+这个启动开销通常是：
+
+```
+3 ~ 10 微秒
+```
+
+如果模型很小：
+
+```
+计算时间 < 启动时间
+```
+
+例如：
+
+```
+kernel launch: 5 μs
+实际计算: 2 μs
+```
+
+那么：
+
+```
+大部分时间在启动 kernel
+```
+
+---
+
+4 小模型通常算子很多
+
+一个简单网络：
+
+```
+Conv
+BN
+ReLU
+Conv
+BN
+ReLU
+```
+
+可能对应：
+
+```
+6 个 kernel
+```
+
+如果每个 kernel：
+
+```
+5 μs 启动
+```
+
+总启动时间：
+
+```
+30 μs
+```
+
+但实际计算可能只有：
+
+```
+10 μs
+```
+
+GPU效率就很低。
+
+---
+
+5 CPU 的优势
+
+CPU 的特点：
+
+```
+低延迟
+```
+
+虽然并行度不高，但：
+
+```
+函数调用开销小
+缓存效率高
+```
+
+所以对于：
+
+```
+小模型
+小batch
+```
+
+CPU 反而更快。
+
+---
+
+6 数据传输问题
+
+如果数据在 CPU：
+
+```python
+x = x.cuda()
+```
+
+需要：
+
+```
+PCIe / NVLink 传输
+```
+
+例如：
+
+```
+10~100 μs
+```
+
+如果模型计算只需要：
+
+```
+20 μs
+```
+
+那：
+
+```
+传输时间 > 计算时间
+```
+
+GPU反而慢。
+
+---
+
+7 GPU 最适合什么场景
+
+GPU 最适合：
+
+```
+大模型
+大 batch
+大矩阵
+```
+
+例如：
+
+```
+Transformer
+CNN
+LLM
+```
+
+因为：
+
+```
+并行度高
+计算量大
+```
+
+---
+
+8 一个典型例子
+
+假设：
+
+```
+模型A：ResNet50
+```
+
+batch=1：
+
+```
+GPU：10 ms
+CPU：35 ms
+```
+
+GPU更快。
+
+---
+
+如果模型很小：
+
+```
+模型B：2层MLP
+```
+
+batch=1：
+
+```
+GPU：1 ms
+CPU：0.4 ms
+```
+
+CPU更快。
+
+---
+
+9 Jetson 上更明显
+
+Jetson 的 GPU：
+
+```
+算力有限
+```
+
+而 CPU：
+
+```
+延迟较低
+```
+
+如果模型很小：
+
+```
+CPU可能更合适
+```
+
+很多嵌入式系统都会：
+
+```
+小模型 → CPU
+大模型 → GPU
+```
+
+---
+
+10 TensorRT 为什么能改善这个问题
+
+TensorRT 的优化包括：
+
+```
+kernel fusion
+减少 kernel 数量
+减少 launch latency
+```
+
+例如：
+
+```
+Conv + BN + ReLU
+```
+
+变成：
+
+```
+一个 kernel
+```
+
+这样：
+
+```
+launch 次数减少
+```
+
+小模型性能会好很多。
+
+---
+
+11 一个经验总结
+
+什么时候 GPU 不适合：
+
+```
+模型很小
+batch 很小
+算子很多
+```
+
+什么时候 GPU 非常适合：
+
+```
+大模型
+大 batch
+大矩阵运算
+```
+
+---
+
+12 一句话总结
+
+GPU 的特点是：
+
+```
+吞吐量高
+延迟高
+```
+
+CPU 的特点是：
+
+```
+吞吐量低
+延迟低
+```
+
+所以：
+
+```
+小任务 → CPU
+大任务 → GPU
+```
+
+### **为什么深度学习推理几乎全部都是 FP16 / INT8，而很少使用 FP32？**
+
+这个问题和 **GPU 架构 + 推理优化**关系非常深。很多人在做部署时都会看到：
+
+```text
+FP32
+FP16
+INT8
+```
+
+而几乎所有推理系统都会优先使用  **FP16 或 INT8** ，很少用 FP32。原因主要来自  **三个方面** ：
+
+```text
+1 GPU Tensor Core 设计
+2 内存带宽压力
+3 数值精度需求其实没那么高
+```
+
+1 GPU 的 Tensor Core 是为低精度设计的
+
+现代 GPU（Volta、Turing、Ampere、Hopper）都有  **Tensor Core** 。
+
+Tensor Core 专门用于矩阵乘：
+
+```text
+A × B = C
+```
+
+但它们在不同精度下性能差别很大。
+
+例如 A100（大致量级）：
+
+| 精度 | 算力        |
+| ---- | ----------- |
+| FP32 | ~19 TFLOPS  |
+| FP16 | ~312 TFLOPS |
+| INT8 | ~624 TOPS   |
+
+可以看到：
+
+```text
+FP16 ≈ FP32 的 10~16 倍
+INT8 更高
+```
+
+所以如果用 FP32：
+
+```text
+很多 Tensor Core 用不上
+```
+
+性能会下降。
+
+---
+
+2 内存带宽压力
+
+之前我们讲过：
+
+```text
+很多 AI 推理是 memory-bound
+```
+
+如果使用：
+
+```text
+FP32
+```
+
+每个数：
+
+```text
+4 bytes
+```
+
+而：
+
+```text
+FP16 → 2 bytes
+INT8 → 1 byte
+```
+
+所以数据量：
+
+| 精度 | 数据大小 |
+| ---- | -------- |
+| FP32 | 1×      |
+| FP16 | 0.5×    |
+| INT8 | 0.25×   |
+
+这意味着：
+
+```text
+显存读取减少
+```
+
+从而：
+
+```text
+推理更快
+```
+
+---
+
+3 模型其实不需要那么高精度
+
+深度学习模型通常对数值误差比较  **鲁棒** 。
+
+例如：
+
+```text
+ReLU
+Softmax
+Attention
+```
+
+这些计算对精度误差不敏感。
+
+很多实验表明：
+
+```text
+FP32 → FP16
+```
+
+准确率几乎不变。
+
+例如：
+
+```text
+ResNet50
+FP32 accuracy: 76.1%
+FP16 accuracy: 76.0%
+```
+
+差异非常小。
+
+---
+
+4 INT8 量化
+
+INT8 进一步降低精度：
+
+```text
+8 bit
+```
+
+但需要：
+
+```text
+量化 (quantization)
+```
+
+例如：
+
+```
+float → int8
+scale factor
+```
+
+TensorRT 在构建 engine 时会：
+
+```text
+INT8 calibration
+```
+
+来确定 scale。
+
+---
+
+5 Jetson 上 INT8 的意义
+
+Jetson GPU / DLA 对 INT8 特别友好。
+
+例如：
+
+```
+Jetson Orin
+INT8 TOPS >> FP32
+```
+
+所以嵌入式部署通常：
+
+```text
+INT8 优先
+```
+
+可以获得：
+
+```text
+2× ~ 4× 加速
+```
+
+---
+
+6 TensorRT 推理精度选择
+
+TensorRT engine 通常会自动选择：
+
+```
+FP16
+INT8
+```
+
+构建 engine 时可以指定：
+
+```text
+--fp16
+--int8
+```
+
+如果 GPU 支持：
+
+```text
+Tensor Core
+```
+
+TensorRT 会优先使用。
+
+---
+
+7 什么时候仍然使用 FP32
+
+少数情况下：
+
+```text
+数值非常敏感
+```
+
+例如：
+
+```
+某些科学计算
+极深网络
+训练阶段
+```
+
+但推理阶段：
+
+```text
+很少需要 FP32
+```
+
+---
+
+8 推理精度的实际选择
+
+常见策略：
+
+| 场景       | 精度        |
+| ---------- | ----------- |
+| 训练       | FP32 / FP16 |
+| 服务器推理 | FP16        |
+| 边缘设备   | INT8        |
+
+---
+
+9 一个简单直观理解
+
+假设模型有：
+
+```text
+1GB 参数
+```
+
+使用：
+
+```
+FP32 → 1GB
+FP16 → 0.5GB
+INT8 → 0.25GB
+```
+
+不仅：
+
+```text
+显存减少
+```
+
+而且：
+
+```text
+读取更快
+```
+
+所以推理速度会提高。
+
+---
+
+10 总结
+
+深度学习推理使用 FP16 / INT8 的原因：
+
+```text
+1 GPU Tensor Core 对低精度优化
+2 减少显存带宽压力
+3 模型对数值误差不敏感
+```
+
+所以现代部署几乎都会：
+
+```text
+FP16 或 INT8
+```
+
+而不是 FP32。
