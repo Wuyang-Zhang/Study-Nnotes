@@ -389,19 +389,7 @@ C++ + CUDA kernel
 
 ### Network Definition
 
-这是 TensorRT 内部的：
-
-```
-计算图
-```
-
-类似：
-
-```
-PyTorch graph
-```
-
-结构类似：
+这是 TensorRT 内部的：计算图，类似：PyTorch graph，结构类似：
 
 ```
 Input
@@ -775,9 +763,7 @@ TensorRT 为什么能快 3–10 倍，核心原因其实只有 **4个**：
 
 ### 第一大优化：Kernel Fusion（核融合）
 
-这是 **TensorRT 提速最大的原因之一**。
-
-普通框架执行方式
+这是 **TensorRT 提速最大的原因之一**。普通框架执行方式
 
 假设网络是：
 
@@ -1240,36 +1226,14 @@ CUDA mapped memory
 
 二、Pinned Memory（锁页内存）
 
-如果必须 CPU ↔ GPU 传输，应该使用：
+如果必须 CPU ↔ GPU 传输，应该使用：Pinned memory
 
-```
-Pinned memory
-```
+普通内存：malloc，问题：需要额外拷贝到 pinned buffer
 
-普通内存：
+而 pinned memory：cudaHostAlloc()
 
-```
-malloc
-```
+优点：DMA 直接传输，速度更快
 
-问题：
-
-```
-需要额外拷贝到 pinned buffer
-```
-
-而 pinned memory：
-
-```
-cudaHostAlloc()
-```
-
-优点：
-
-```
-DMA 直接传输
-速度更快
-```
 
 示例：
 
@@ -2842,15 +2806,8 @@ tactic search
 kernel auto-tuning
 ```
 
----
+一个卷积层到底有多少实现方式，以一个卷积为例：Conv2D
 
-二、一个卷积层到底有多少实现方式
-
-以一个卷积为例：
-
-```
-Conv2D
-```
 
 GPU上可能有很多算法：
 
@@ -2871,13 +2828,7 @@ thread layout
 memory strategy
 ```
 
-组合起来可能是：
-
-```
-几十到上百种 kernel
-```
-
----
+组合起来可能是：组合起来可能是：
 
 三、TensorRT 如何选择最快 kernel
 
@@ -3477,36 +3428,12 @@ copy 到 Jetson Orin
 运行
 ```
 
-结果：
+结果：engine deserialization failed，原因：SM86 kernel，不能运行在 SM87
 
-```
-engine deserialization failed
-```
 
-原因：
+正确流程：Jetson build engine，或者：cross build 同架构
 
-```
-SM86 kernel
-不能运行在 SM87
-```
-
-正确流程：
-
-```
-Jetson build engine
-```
-
-或者：
-
-```
-cross build 同架构
-```
-
----
-
-九、排查 Runtime 错误的标准步骤
-
-工程中通常这么排查：
+排查 Runtime 错误的标准步骤，工程中通常这么排查：
 
 1 查看 TensorRT 版本
 
@@ -3514,15 +3441,11 @@ cross build 同架构
 dpkg -l | grep TensorRT
 ```
 
----
-
 2 查看 GPU 架构
 
 ```bash
 deviceQuery
 ```
-
----
 
 3 打开 TensorRT verbose
 
@@ -3530,15 +3453,11 @@ deviceQuery
 ILogger::Severity::kVERBOSE
 ```
 
----
-
 4 打印 binding
 
 ```cpp
 engine->getBindingName(i)
 ```
-
----
 
 5 查看 dynamic shape
 
@@ -3546,25 +3465,7 @@ engine->getBindingName(i)
 context->getBindingDimensions
 ```
 
----
-
-十、部署工程师最重要的一条经验
-
-**TensorRT Engine 不应该跨环境使用。**
-
-推荐做法：
-
-```
-每个设备 build 自己的 engine
-```
-
-而不是：
-
-```
-build once run everywhere
-```
-
-TensorRT 并不是这样设计的。
+部署工程师最重要的一条经验，**TensorRT Engine 不应该跨环境使用。**推荐做法：每个设备 build 自己的 engine。而不是：build once run everywhere，TensorRT 并不是这样设计的。
 
 ---
 
@@ -3578,24 +3479,9 @@ TensorRT 并不是这样设计的。
 再过一会： 15 FPS
 ```
 
-算法没有变，代码也没变，但 **系统突然变慢**。
-90% 的原因其实是：
+算法没有变，代码也没变，但 **系统突然变慢**，90% 的原因其实是：Jetson 热降频（Thermal Throttling）。
 
-```text
-Jetson 热降频（Thermal Throttling）
-```
-
----
-
-一、什么是热降频
-
-Jetson 的 CPU / GPU 都有温度保护机制。
-
-当温度超过阈值时：
-
-```text
-系统自动降低频率
-```
+Jetson 的 CPU / GPU 都有温度保护机制。当温度超过阈值时：系统自动降低频率
 
 例如：
 
@@ -3605,17 +3491,7 @@ Jetson 的 CPU / GPU 都有温度保护机制。
 | 降频1 | 900 MHz  |
 | 降频2 | 600 MHz  |
 
-一旦降频：
-
-```text
-TensorRT 推理速度直接下降
-```
-
----
-
-二、为什么 Jetson 特别容易热降频
-
-Jetson 是 **嵌入式 SoC**：
+一旦降频：TensorRT 推理速度直接下降。Jetson 是 **嵌入式 SoC**：
 
 特点：
 
@@ -3640,11 +3516,7 @@ CPU 70%
 
 温度会很快上升。
 
----
-
-三、热降频在机器人系统里非常常见
-
-例如农业机器人：
+热降频在机器人系统里非常常见，例如农业机器人：
 
 ```
 Camera
@@ -3666,21 +3538,7 @@ CPU + GPU 同时高负载。
 - 机箱散热差
 - 风道不合理
 
-很容易触发：
-
-```
-thermal throttle
-```
-
----
-
-四、如何判断是不是热降频
-
-Jetson 有一个非常好用的工具：
-
-```bash
-tegrastats
-```
+很容易触发：thermal throttle。如何判断是不是热降频，Jetson 有一个非常好用的工具：tegrastats
 
 运行：
 
@@ -3717,9 +3575,7 @@ temp GPU 90C
 
 ---
 
-五、查看频率变化
-
-也可以查看 GPU 当前频率：
+查看频率变化也可以查看 GPU 当前频率：
 
 ```bash
 cat /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/cur_freq
@@ -3747,9 +3603,7 @@ cat /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/cur_freq
 
 ---
 
-六、Jetson 默认功耗模式
-
-Jetson 默认并不是最高性能模式。
+Jetson 默认功耗模式，Jetson 默认并不是最高性能模式。
 
 查看当前模式：
 
@@ -3773,9 +3627,7 @@ GPU频率被限制
 
 ---
 
-七、开启最大性能模式
-
-工程系统通常会这样设置：
+开启最大性能模式，工程系统通常会这样设置：
 
 ```bash
 sudo nvpmodel -m 0
@@ -3798,9 +3650,7 @@ GPU频率锁定
 
 ---
 
-八、散热设计非常关键
-
-很多系统 FPS 不稳定的原因其实是：
+散热设计非常关键，很多系统 FPS 不稳定的原因其实是：
 
 ```
 散热不够
@@ -5738,15 +5588,7 @@ TensorRT 会优先使用。
 | 服务器推理 | FP16        |
 | 边缘设备   | INT8        |
 
----
-
-9 一个简单直观理解
-
-假设模型有：
-
-```text
-1GB 参数
-```
+假设模型有：1GB 参数
 
 使用：
 
@@ -5756,36 +5598,549 @@ FP16 → 0.5GB
 INT8 → 0.25GB
 ```
 
-不仅：
+不仅：显存减少  而且：读取更快  所以推理速度会提高。
 
-```text
-显存减少
+深度学习推理使用 FP16 / INT8 的原因：1 GPU Tensor Core 对低精度优化  2 减少显存带宽压力    3 模型对数值误差不敏感
+
+所以现代部署几乎都会：FP16 或 INT8而不是 FP32。
+
+### **为什么 TensorRT 推理**前**一定**要分配 GPU **Buffer**
+
+  **GPU 推理优化里一个非常核心的点** 。很多人在做 **TensorRT / CUDA 推理加速**时，性能瓶颈就卡在这里。
+
+在 CUDA 中，最常见的代码是：
+
+```python
+err, d_input = cudart.cudaMalloc(input_batch.nbytes)
+err, d_output = cudart.cudaMalloc(output.nbytes)
 ```
 
-而且：
+很多人第一反应：GPU 内存不是很快吗？为什么还要提前分配？
 
-```text
-读取更快
+其实原因是：**`cudaMalloc()` 本身是一个非常慢的操作。**
+
+`cudaMalloc()` 做的事情远不只是：申请一块内存
+
+它实际上包含多个步骤：
+
+1️⃣ GPU Driver 调用
+
+当程序调用：
+
+```cpp
+cudaMalloc()
 ```
 
-所以推理速度会提高。
+流程：
+
+```
+Python / C++
+      ↓
+CUDA Runtime
+      ↓
+CUDA Driver
+      ↓
+GPU memory manager
+```
+
+涉及：
+
+* CPU ↔ GPU driver通信
+* kernel mode 切换
+* 内存管理表更新
+
+这些都会带来开销。
+
+2️⃣ GPU 页表管理（GPU Page Table）
+
+现代 GPU 也有  **虚拟内存系统** ：
+
+```
+Virtual Address
+       ↓
+GPU Page Table
+       ↓
+Physical VRAM
+```
+
+`cudaMalloc()`需要：
+
+* 创建 GPU 虚拟地址
+* 更新 GPU 页表
+* 注册 memory mapping
+
+3️⃣ 内存碎片管理
+
+GPU Driver 需要：寻找连续内存、合并碎片、更新 allocator
+
+类似：malloc / free     但 GPU 内存管理更复杂。
 
 ---
 
-10 总结
+典型测试：
 
-深度学习推理使用 FP16 / INT8 的原因：
-
-```text
-1 GPU Tensor Core 对低精度优化
-2 减少显存带宽压力
-3 模型对数值误差不敏感
+```cpp
+cudaMalloc(100MB)
 ```
 
-所以现代部署几乎都会：
+时间可能是：
 
-```text
-FP16 或 INT8
+```
+10 μs
+100 μs
+甚至 1 ms
 ```
 
-而不是 FP32。
+如果你在推理循环里这样写：
+
+```python
+for frame in video:
+    cudaMalloc()
+    inference()
+    cudaFree()
+```
+
+性能会崩。
+
+TensorRT 的典型结构：
+
+```
+初始化阶段
+    ↓
+分配 GPU buffer
+    ↓
+创建 execution context
+    ↓
+推理循环
+```
+
+代码通常是：
+
+```python
+# 初始化
+cudaMalloc(input)
+cudaMalloc(output)
+
+while True:
+    cudaMemcpyAsync()
+    context.execute_async_v3()
+```
+
+推理循环里  **绝对不会再 malloc** 。
+
+GPU 最推荐的模式
+
+专业 CUDA 工程师都用：Memory Pool
+
+思路：
+
+```
+程序启动
+      ↓
+申请大块 GPU memory
+      ↓
+自己管理子分配
+```
+
+例如：
+
+```
+1GB buffer
+ ├─ input
+ ├─ output
+ ├─ intermediate tensor
+ └─ workspace
+```
+
+这样：0 次 cudaMalloc    推理速度最稳定。
+
+TensorRT engine 在 build 时会计算：最大 workspace
+
+例如：workspace = 256MB
+
+推理时：所有 layer 共享 workspace
+
+避免频繁分配。
+
+PyTorch 使用：CUDA caching allocator
+
+第一次：cudaMalloc
+
+之后：reuse memory
+
+类似：GPU memory pool
+
+所以：torch.cuda.empty_cache()     只是把缓存还给 driver。
+
+真正的推理 pipeline：
+
+```
+CPU RAM
+   ↓
+pinned memory
+   ↓
+cudaMemcpyAsync
+   ↓
+GPU global memory
+   ↓
+TensorRT kernel
+   ↓
+GPU output buffer
+   ↓
+cudaMemcpyAsync
+   ↓
+CPU RAM
+```
+
+关键 buffer：
+
+```
+input buffer
+output buffer
+workspace
+binding buffer
+```
+
+真实工程中一个常见错误
+
+很多人写代码：
+
+```python
+def infer(img):
+    d_input = cudaMalloc(...)
+    d_output = cudaMalloc(...)
+
+    cudaMemcpy(...)
+    context.execute_v2()
+
+    cudaFree(...)
+```
+
+这种写法：
+
+```
+性能下降 5-20 倍
+```
+
+正确写法：
+
+```
+程序初始化
+    cudaMalloc
+
+推理循环
+    reuse buffer
+```
+
+DeepStream 很快，NVIDIA DeepStream 做了：Zero-copy pipeline
+
+视频 pipeline：
+
+```
+Camera
+ ↓
+NVMM buffer
+ ↓
+Decoder
+ ↓
+TensorRT
+ ↓
+Tracker
+ ↓
+Display
+```
+
+所有模块：共享 GPU buffer       几乎没有：CPU copy
+
+AI 推理优化的第一原则：避免 runtime memory allocation    也就是：不要在推理循环里 cudaMalloc
+
+一个很多人不知道的 TensorRT 事实  在 TensorRT 中：Engine = GPU program        里面已经包含：
+
+```
+kernel
+memory layout
+layer fusion
+execution plan
+```
+
+所以加载 engine 后：几乎不需要再做 GPU graph 构建
+
+这就是为什么：TensorRT inference 非常快
+
+### 为什么 GPU 的 `cudaMemcpy` 有时比计算还慢？
+
+**AI**部署 / **CUDA / **TensorRT **优**化**里**最**关键**的**瓶颈**之一**** **。**很多**系统**推理**慢，**并不**是**因为  **GPU**算**力**不够**** **，**而是**卡**在：**CPU ↔ **GPU **数据**传输（`cudaMemcpy`）
+
+很多时候：
+
+```text
+GPU计算：0.5 ms
+数据拷贝：3 ms
+```
+
+也就是说  **拷贝比计算还慢** 。
+
+CPU 和 GPU 是两个完全独立的内存系统，计算机结构是这样的：
+
+```
+CPU
+ │
+ │  (DDR RAM)
+ │
+System Memory
+ │
+ │   PCIe Bus
+ │
+GPU
+ │
+ │ (VRAM / GDDR)
+ │
+GPU Memory
+```
+
+关键点：**CPU 内存 和 GPU 显存不是同一块内存。**
+
+所以如果你要推理：
+
+```
+image → GPU → inference → result → CPU
+```
+
+必须经历：
+
+```
+CPU RAM → GPU VRAM
+GPU VRAM → CPU RAM
+```
+
+这就是：
+
+```cpp
+cudaMemcpy()
+```
+
+PCIe 带宽是瓶颈   CPU ↔ GPU 传输走的是：PCIe
+
+典型带宽：
+
+| 接口         | 带宽     |
+| ------------ | -------- |
+| PCIe 3.0 x16 | ~16 GB/s |
+| PCIe 4.0 x16 | ~32 GB/s |
+| PCIe 5.0 x16 | ~64 GB/s |
+
+看起来很快，但问题是：
+
+**GPU显存带宽远远更高**
+
+例如：
+
+| 设备         | 带宽       |
+| ------------ | ---------- |
+| RTX4090 VRAM | ~1000 GB/s |
+| Jetson Orin  | ~200 GB/s  |
+
+所以：GPU内部计算速度 >> CPU-GPU拷贝速度
+
+为什么 `cudaMemcpy` 还更慢  因为不仅仅是带宽问题，还涉及：
+
+1 CPU Memory 不是连续物理内存
+
+普通 RAM 是：virtual memory，而 GPU DMA 需要：physical contiguous memory，所以 CUDA driver 需要：page lock、page table mapping增加额外成本。
+
+**Pinned Memory（页锁定内存）**  为了提高传输速度，CUDA提供：`cudaMallocHost()`  也叫：`Pinned Memory`  `Page-locked memory`
+
+特点：不能被操作系统换页，这样 GPU 可以直接：DMA 访问，而不用：CPU copy → staging buffer，速度会提升  **2~3倍** 。
+
+**很多**人**以为：CPU 把数据复制到 GPU，其实**不是。**真正**搬**数据**的是：DMA Engine（Direct Memory Access）。结构是：
+```
+CPU RAM  ----PCIe----  GPU VRAM
+           ↑
+         DMA
+```
+DMA 是 GPU 里的一个硬件模块，可以：直接从 RAM 读取数据，而不需要 CPU 一点一点复制。
+DMA 有一个硬性要求：必须知道数据的物理地址，也就是：Physical Address，但问题来了。普通内存是虚拟内存（Virtual Memory），当你在程序里申请：a = np.zeros((1000,1000))CPU看到的是：虚拟地址  例如：0x7ff81234abcd  但实际物理内存可能是：
+page1 → 0x123000
+page2 → 0x8f4000
+page3 → 0x5a2000
+也就是：内存被分页管理  所以：虚拟地址是连续的，物理地址可能是离散的。DMA 无法处理分页虚拟内存。DMA 不理解：虚拟地址 DMA 只认识：物理地址  所以如果 GPU 要读取普通 RAM：驱动必须先做一件事：把数据复制到一块连续的物理内存。流程变成：
+```
+普通 RAM
+   ↓
+CPU copy
+   ↓
+Staging Buffer（连续物理内存）
+   ↓
+DMA
+   ↓
+GPU
+```
+也就是：两次拷贝，示意：CPU RAM → staging → GPU VRAM。
+Pinned Memory （页锁定内存）的作用通过：cudaMallocHost()CUDA 告诉操作系统：这块内存不能换页，必须固定在物理内存，锁定这些物理页，于是：虚拟地址 ↔ 物理地址。保持稳定。
+
+Pinned Memory 的好处：因为物理地址固定：GPU DMA 可以：直接读取 RAM，流程变成：
+```
+Pinned RAM
+   ↓
+DMA
+   ↓
+GPU VRAM
+```
+只需要：一次传输，而不是：CPU copy + DMA。
+
+流程对比，普通内存
+
+```
+CPU RAM  
+   ↓  
+CPU copy  
+   ↓  
+Staging buffer  
+   ↓  
+DMA  
+   ↓  
+GPU
+```
+
+两次复制。
+
+Pinned Memory
+
+```
+Pinned RAM  
+   ↓  
+DMA  
+   ↓  
+GPU
+```
+
+一次复制。
+速度能提升 2~3 倍，而且：DMA 是硬件传输，速度非常高。
+
+|内存类型|带宽|
+|---|---|
+|普通 RAM|6 GB/s|
+|Pinned RAM|12 GB/s|
+
+示例：
+
+```cpp
+float* input;
+cudaMallocHost(&input, size);
+```
+
+普通内存 vs Pinned Memory
+
+| 类型       | 路径                  |
+| ---------- | --------------------- |
+| 普通RAM    | RAM → staging → GPU |
+| Pinned RAM | RAM → GPU            |
+
+也就是：少一次拷贝
+
+AI 推理必须用 Pinned Memory，PCIe带宽利用率最高
+
+
+为什么 Jetson 没这个问题？Jetson 是：SoC (System on Chip)
+
+结构是：
+
+```
+CPU
+ │
+ │
+Unified Memory
+ │
+ │
+GPU
+```
+
+CPU 和 GPU：共享内存，所以：zero-copy。这就是为什么 Jetson 推理 pipeline 很高效。
+
+DeepStream 为什么快？   DeepStream pipeline：
+
+```
+Camera
+ ↓
+NVMM buffer
+ ↓
+Decoder
+ ↓
+TensorRT
+ ↓
+Tracker
+ ↓
+Display
+```
+
+关键点：所有模块共享 GPU buffer，没有：CPU ↔ GPU copy，这就是： zero-copy pipeline
+
+AI推理的真正瓶颈   很多真实项目：
+
+```
+GPU inference     1 ms
+CPU preprocess    4 ms
+memcpy            3 ms
+```
+
+最终：总延迟 = 8 ms ，GPU只占：12%
+
+真正的优化方向  AI部署优化通常是：
+
+1 减少 memcpy ：例如：preprocess → GPU   而不是 CPU。
+
+2 使用异步拷贝：cudaMemcpyAsync，结合：CUDA stream，实现： 计算 + 传输 overlap
+
+3 使用 pinned memory  提高 DMA 速度。
+
+4 使用 zero-copy pipeline  例如：DeepStream，GStreamer + CUDA
+
+TensorRT 最推荐的 pipeline  ，真正高性能推理 pipeline：
+
+```
+Camera
+ ↓
+GPU decode
+ ↓
+GPU preprocess
+ ↓
+TensorRT inference
+ ↓
+GPU postprocess
+ ↓
+Display
+```
+
+CPU只负责：调度  而不是：计算
+
+一个真实案例   YOLOv5 推理：
+
+普通 pipeline：
+
+```
+CPU preprocess
+CPU → GPU memcpy
+GPU inference
+GPU → CPU memcpy
+CPU NMS
+```
+
+延迟：
+
+```
+15 ms
+```
+
+优化 pipeline：
+
+```
+GPU preprocess
+GPU inference
+GPU NMS
+```
+
+延迟：5 ms   性能提升：3x
+
+AI部署中：**最大瓶颈往往不是 GPU 算力，而是数据移动。**
+
+核心原则： 减少数据移动
