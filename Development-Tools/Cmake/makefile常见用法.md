@@ -1346,6 +1346,236 @@ pybind11 在干嘛，PYBIND11_MODULE(my_module, m)；它帮你生成：PyObject*
 
 `.so` 本质就是普通 C/C++ 动态库，里面的函数和普通 C 没区别， 唯一特殊点是：必须提供一个 `PyInit_xxx` 函数，作为 Python import 的入口（ABI约定）
 
+##### 如果不使用pybind11，自己写会怎么样？
+
+**可以完全不用 pybind11，自己写 C API 没问题**但：**开发成本会显著增加（尤其是复杂场景）**
+
+ 你自己写（Python C API）
+
+你要手写：
+
+```c
+PyObject* add(PyObject* self, PyObject* args) {
+    int a, b;
+    PyArg_ParseTuple(args, "ii", &a, &b);
+    return PyLong_FromLong(a + b);
+}
+```
+
+还要写：
+
+```c
+static PyMethodDef methods[] = {
+    {"add", add, METH_VARARGS, "add two numbers"},
+    {NULL, NULL, 0, NULL}
+};
+```
+
+再写：
+
+```c
+static struct PyModuleDef moduledef = {
+    PyModuleDef_HEAD_INIT,
+    "test",
+    NULL,
+    -1,
+    methods
+};
+```
+
+最后：
+
+```c
+PyMODINIT_FUNC PyInit_test(void) {
+    return PyModule_Create(&moduledef);
+}
+```
+
+ pybind11 写法
+
+```cpp
+PYBIND11_MODULE(my_module, m) {
+    m.def("add", &add);
+}
+```
+
+差距： pybind11 = 帮你生成一整套 C API 模板代码
+
+工作量对比（真实工程视角）
+
+| 功能            | 手写 C API | pybind11   |
+| --------------- | ---------- | ---------- |
+| 简单函数        | 😐 还能接受 | 😄 很轻松   |
+| 多参数/类型转换 | 😫 很麻烦   | 😄 自动     |
+| 类绑定          | 💀 非常痛苦 | 😄 很简单   |
+| STL容器         | 💀💀         | 😄 自动     |
+| NumPy           | 😫          | 😄 原生支持 |
+| 异常处理        | 😫          | 😄 自动     |
+| 生命周期管理    | 💀          | 😄 RAII     |
+
+为什么“自己写会很痛苦”？（核心原因）
+
+1️⃣ 类型转换（最恶心的点）
+
+Python → C++
+
+你要手写：
+
+```c
+PyArg_ParseTuple(args, "ii", &a, &b);
+```
+
+返回值：
+
+```c
+PyLong_FromLong(result);
+```
+
+如果是：
+
+- vector
+- string
+- numpy array
+
+ 复杂度爆炸
+
+❗2️⃣ 引用计数（超级坑）
+
+Python对象有：
+
+```text
+refcount
+```
+
+你必须：
+
+```c
+Py_INCREF(obj);
+Py_DECREF(obj);
+```
+
+少写一个： 内存泄漏、 崩溃
+
+ pybind11： 自动管理（RAII）
+
+❗3️⃣ 类绑定（最致命）
+
+如果你有：
+
+```cpp
+class Engine {
+public:
+    int infer();
+};
+```
+
+ C API写法：
+
+- 手写 struct
+
+- 手写方法表
+
+- 手写 getter/setter
+
+- 手写对象生命周期
+
+   几百行起步
+
+ pybind11：
+
+```cpp
+py::class_<Engine>(m, "Engine")
+    .def(py::init<>())
+    .def("infer", &Engine::infer);
+```
+
+ 结束
+
+为什么 pybind11 会出现？（设计动机）
+
+ **核心原因：Python C API 太底层 + 太容易出错**
+
+ pybind11 做了三件事：
+
+1️⃣ 把 Python C API “C++封装化”
+
+```cpp
+m.def("add", &add);
+```
+
+替代：
+
+```c
+PyMethodDef
+```
+
+2️⃣ 自动类型转换
+
+```cpp
+int add(int a, int b)
+```
+
+ 自动：
+
+- Python int → C++ int
+- C++ int → Python int
+
+3️⃣ 生命周期管理（最重要）
+
+利用：
+
+```cpp
+RAII（C++特性）
+```
+
+ 自动处理：
+
+- refcount
+- 内存释放
+
+你可以不用 pybind11 的场景
+
+ 适合手写 C API
+
+- 超简单函数（1~2个）
+- 极致性能优化（避免额外抽象）
+- 嵌入式极限环境
+
+不建议手写
+
+- 复杂类
+- NumPy交互
+- TensorRT / 深度学习
+- 大项目
+
+现在做的是： Jetson + TensorRT + Python binding
+
+ 典型需求：
+
+- tensor ↔ numpy
+- 类封装（Engine）
+- 推理接口
+
+ 结论： **必须用 pybind11 或类似工具**
+
+更高一层理解（你现在可以理解了）
+
+Python C API 是：
+
+```text
+汇编级接口（非常底层）
+```
+
+ pybind11 是：
+
+```text
+高级语言封装（安全 + 易用）
+```
+
+✔ 不用 pybind11 完全可以，但你需要：手写 Python C API、手动处理类型转换、手动管理内存、手动处理异常
+
+ pybind11 的本质：**用 C++ 把 Python ABI 封装成“人类可用的接口”**
+
 #### 阶段3：Python import（运行阶段）
 
 ```
