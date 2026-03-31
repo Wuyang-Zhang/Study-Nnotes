@@ -79,10 +79,10 @@ pip install -e .
 - 开发、调试、训练阶段用 `pip install -e .`
 - 只有在你做正式打包发布时，才更可能考虑 `pip install .`
 
-| 操作     | 是否生效    |
-| -------- | ----------- |
-| 改源码   | ✅ 立即生效 |
-| 重新安装 | ❌ 不需要   |
+| 操作     | 是否生效 |
+| -------- | -------- |
+| 改源码   | 立即生效 |
+| 重新安装 | 不需要   |
 
 它会读取当前仓库里的：[pyproject.toml](/g:/Code_Repository/YOLOv8_dual_Stream/pyproject.toml)
 
