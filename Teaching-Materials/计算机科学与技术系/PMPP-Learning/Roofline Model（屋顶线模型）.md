@@ -1,27 +1,20 @@
- **GPU 性能分析里最经典的模型：Roofline Model（屋顶线模型）**。  
-很多 CUDA / TensorRT / HPC 工程师就是用这个模型判断：
+ **GPU 性能分析里最经典的模型：Roofline Model（屋顶线模型）**。很多 CUDA / TensorRT / HPC 工程师就是用这个模型判断：
 
 - **程序到底慢在哪里**
-    
 - **是算力瓶颈还是显存瓶颈**
-    
 
----
-
-# 一、Roofline Model 是什么
+# Roofline Model 是什么
 
 Roofline 模型把 **算力 (FLOPS)** 和 **内存带宽 (Bandwidth)** 放在同一张图里分析。
 
 核心变量只有两个：
 
-|变量|含义|
-|---|---|
-|Arithmetic Intensity|算术强度 (FLOP/Byte)|
-|Performance|实际计算性能 (FLOPS)|
+| 变量                 | 含义                 |
+| -------------------- | -------------------- |
+| Arithmetic Intensity | 算术强度 (FLOP/Byte) |
+| Performance          | 实际计算性能 (FLOPS) |
 
----
-
-# 二、Roofline 图长什么样
+# Roofline 图长什么样
 
 典型图形是这样的（概念图）：
 
@@ -40,9 +33,7 @@ Performance (FLOPS)
 
 图里有两个“屋顶”。
 
----
-
-# 三、第一个屋顶：内存带宽限制
+# 第一个屋顶：内存带宽限制
 
 斜线部分：
 
@@ -82,9 +73,7 @@ Performance = Bandwidth × Arithmetic Intensity
 
 也用不上。
 
----
-
-# 四、第二个屋顶：算力限制
+# 第二个屋顶：算力限制
 
 横线部分：
 
@@ -94,10 +83,10 @@ GPU Peak Compute
 
 例如：
 
-|GPU|算力|
-|---|---|
-|RTX4090|~80 TFLOPS|
-|A100|~19 TFLOPS FP32|
+| GPU     | 算力            |
+| ------- | --------------- |
+| RTX4090 | ~80 TFLOPS      |
+| A100    | ~19 TFLOPS FP32 |
 
 如果算术强度非常高：
 
@@ -113,16 +102,14 @@ GPU 不再受内存限制，而是：
 Compute Bound
 ```
 
----
-
-# 五、两个区域
+# 两个区域
 
 Roofline 把算法分成两类：
 
-|区域|瓶颈|
-|---|---|
-|左边|Memory Bound|
-|右边|Compute Bound|
+| 区域 | 瓶颈          |
+| ---- | ------------- |
+| 左边 | Memory Bound  |
+| 右边 | Compute Bound |
 
 ---
 
@@ -159,9 +146,7 @@ Memory Bound
 显存带宽
 ```
 
----
-
-## 2 矩阵乘法
+## 矩阵乘法
 
 ```
 C = A × B
@@ -197,9 +182,7 @@ Compute Bound
 GPU算力
 ```
 
----
-
-# 七、为什么深度学习喜欢矩阵乘法
+# 为什么深度学习喜欢矩阵乘法
 
 因为：
 
@@ -215,16 +198,14 @@ GPU 可以：
 
 例如：
 
-|操作|算术强度|
-|---|---|
-|Vector add|很低|
-|Conv|中|
-|Matrix multiply|很高|
-|Attention|高|
+| 操作            | 算术强度 |
+| --------------- | -------- |
+| Vector add      | 很低     |
+| Conv            | 中       |
+| Matrix multiply | 很高     |
+| Attention       | 高       |
 
----
-
-# 八、FlashAttention 为什么能提速
+# FlashAttention 为什么能提速
 
 原始 Attention：
 
@@ -254,9 +235,7 @@ global memory 访问
 
 性能大幅提升。
 
----
-
-# 九、TensorRT 为什么快
+# TensorRT 为什么快
 
 TensorRT 会做：
 
@@ -288,9 +267,7 @@ global memory 读写
 算术强度提高
 ```
 
----
-
-# 十、GPU优化核心原则
+# GPU优化核心原则
 
 所有 CUDA 优化，本质就是：
 
@@ -306,9 +283,7 @@ global memory 读写
 
 4️⃣ **tile/block 计算**
 
----
-
-# 十一、一句话总结 Roofline
+# 一句话总结 Roofline
 
 Roofline 模型的核心思想：
 
@@ -323,9 +298,7 @@ Performance ≤ min(
 )
 ```
 
----
-
-# 十二、为什么很多 AI kernel 只有 20% GPU 利用率
+# 为什么很多 AI kernel 只有 20% GPU 利用率
 
 因为它们是：
 
@@ -346,4 +319,3 @@ GPU 在：
 ```
 
 ---
-
