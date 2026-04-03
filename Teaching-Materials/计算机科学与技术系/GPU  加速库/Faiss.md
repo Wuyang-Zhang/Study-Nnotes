@@ -1,3 +1,15 @@
+
+
+link:
+
+* [Jetson Nano and Faiss - Jetson Systems / Jetson Nano - NVIDIA Developer Forums](https://forums.developer.nvidia.com/t/jetson-nano-and-faiss/186632);
+* github: [facebookresearch/faiss: A library for efficient similarity search and clustering of dense vectors.](https://github.com/facebookresearch/faiss);
+* 实例： [VectorDBUsingFAISS/Vector_DB_Through_FAISS.py at UpdatingFAISSCode · Utsavv/VectorDBUsingFAISS](https://github.com/Utsavv/VectorDBUsingFAISS)’
+
+
+
+---
+
 Faiss （Faiss = Facebook AI Similarity Search）是一个用于“高维向量相似性搜索（最近邻搜索）”的高性能库。由 Facebook AI Research 开发（现在属于 Meta）
 
 ### 面向问题
@@ -8,7 +20,7 @@ Faiss （Faiss = Facebook AI Similarity Search）是一个用于“高维向量�
 
 Faiss 做的事情 用各种“近似搜索算法”把问题变成：近似最近邻搜索（ANN），时间复杂度：O(log N) 或 更低，速度提升：10倍～1000倍
 
-###  Faiss 核心能力
+### Faiss 核心能力
 
 #### ① 向量检索（最核心）
 
@@ -51,7 +63,7 @@ index = faiss.index_cpu_to_gpu(res, 0, index)
 
 Faiss 可以直接
 
-####  1. 相似样本检索（连续学习）
+#### 1. 相似样本检索（连续学习）
 
 小样本 + 连续学习
 
@@ -71,7 +83,7 @@ D, I = index.search(feat, k=5)
 - 增量学习
 - domain adaptation
 
-####  2. 杂草/作物匹配
+#### 2. 杂草/作物匹配
 
  不只是检测，还可以：“这个像不像已知杂草？”
 
@@ -80,7 +92,7 @@ D, I = index.search(feat, k=5)
 - 比分类更灵活
 - 支持新类别
 
-####  3. 多模态融合优化
+#### 3. 多模态融合优化
 
 不是全部融合，而是：先检索 → 再融合
 
@@ -97,7 +109,7 @@ D, I = index.search(feat, k=5)
 
  这可以写成：“基于相似性检索的选择性融合策略”
 
-####  4. SLAM / 地图匹配
+#### 4. SLAM / 地图匹配
 
  用于：
 
@@ -120,9 +132,7 @@ PCA → 降维 → Faiss → 检索
 ### 注意点（工程踩坑）
 
 1. 是“近似搜索”：不保证100%最准、但非常快
-
 2. 需要调参：nlist（聚类数）、nprobe（搜索范围）
-
 3. 向量质量决定一切： Faiss 不负责“理解”， 只负责“找”
 
 Faiss 是一个面向高维特征向量的高效相似性检索引擎，通过近似**最近邻搜索算法**，在保证精度的同时显著降低计算复杂度，适用于大规模感知数据的快速匹配与决策支持。
@@ -154,9 +164,9 @@ D, I = faiss.search(feat)  # 检索
 两者职责对比
 
 | 模块     | 做什么   | 是否“理解” |
-| -------- | -------- | ---------- |
-| 深度模型 | 提取特征 | ✅          |
-| Faiss    | 找相似   | ❌          |
+| -------- | -------- | ------------ |
+| 深度模型 | 提取特征 | ✅           |
+| Faiss    | 找相似   | ❌           |
 
 ```
 图像 → 模型 → 特征
@@ -178,7 +188,7 @@ Faiss 不知道“这是不是苗”，它只知道“这个向量和谁最像�
 
 ### 对比区分
 
-#### Faiss vs DBSCAN 
+#### Faiss vs DBSCAN
 
 Faiss 和 DBSCAN 的输入“形式类似”，但输出和目标完全不同。
 
@@ -186,17 +196,17 @@ Faiss 和 DBSCAN 的输入“形式类似”，但输出和目标完全不同。
 | -------------- | ----------------- | ----------------- |
 | 输入           | 向量（embedding） | 向量（embedding） |
 | 输出           | 相似样本索引      | 聚类标签          |
-| 目标           | 找“最像的”        | 找“属于一类的”    |
-| 是否需要查询   | ✅ 需要 query      | ❌ 不需要          |
-| 是否全局分析   | ❌ 局部检索        | ✅ 全局结构        |
-| 是否有类别概念 | ❌ 没有            | ✅ 有              |
+| 目标           | 找“最像的”      | 找“属于一类的”  |
+| 是否需要查询   | ✅ 需要 query     | ❌ 不需要         |
+| 是否全局分析   | ❌ 局部检索       | ✅ 全局结构       |
+| 是否有类别概念 | ❌ 没有           | ✅ 有             |
 
 | 能力         | DBSCAN | Faiss |
 | ------------ | ------ | ----- |
-| 自动分组     | ✅      | ❌     |
-| 实时查询     | ❌      | ✅     |
-| 类标签输出   | ✅      | ❌     |
-| 相似样本查找 | ❌      | ✅     |
+| 自动分组     | ✅     | ❌    |
+| 实时查询     | ❌     | ✅    |
+| 类标签输出   | ✅     | ❌    |
+| 相似样本查找 | ❌     | ✅    |
 
 两者输入都是：X.shape = (N, d)
 
@@ -405,4 +415,3 @@ DBSCAN（建类） + Faiss（查类）
 你的方案：
     Faiss → 相似检索 → 决策（更快）
 ```
-
